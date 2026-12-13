@@ -55,6 +55,7 @@ public static class DatabaseStore
         using var tx = connection.BeginTransaction(deferred: false);
         var version = ReadInt(connection, tx, "PRAGMA user_version;");
         var applicationId = ReadInt(connection, tx, "PRAGMA application_id;");
+        bool upgradingExisting = version > 0 && version < CurrentSchemaVersion;
 
         if (version == 0)
         {
@@ -370,6 +371,20 @@ public static class DatabaseStore
 
         if (version != CurrentSchemaVersion)
             throw new InvalidOperationException("Incomplete database migration.");
+
+        // Enabling foreign_keys does not validate rows already present in a legacy file.
+        // Keep the schema/version changes in the same transaction until the check passes.
+        // Ordinary current-version opens do not incur a full-table foreign key scan.
+        if (upgradingExisting)
+        {
+            using var check = connection.CreateCommand();
+            check.Transaction = tx;
+            check.CommandText = "PRAGMA foreign_key_check;";
+            using var violations = check.ExecuteReader();
+            if (violations.Read())
+                throw new InvalidOperationException("Database migration rejected: foreign key integrity check failed.");
+        }
+
         tx.Commit();
     }
 
