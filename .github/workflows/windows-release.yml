@@ -1,0 +1,194 @@
+name: Windows Release
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    name: Windows Release
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Verify exact source revision and PR base
+        shell: pwsh
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actual = (git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:EXPECTED_SHA) {
+            throw 'Checked-out revision does not match the expected source SHA.'
+          }
+          if ($env:PR_BASE_SHA) {
+            git merge-base --is-ancestor $env:PR_BASE_SHA HEAD
+            if ($LASTEXITCODE -ne 0) { throw 'Update the PR branch with its current base before testing.' }
+          }
+          Write-Host "Verified source revision: $actual"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Validate packaging script syntax and structure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = (Resolve-Path 'packaging/verify-and-package.ps1').Path
+          $tokens = $null
+          $parseErrors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$parseErrors)
+          if ($parseErrors.Count -ne 0) {
+            $parseErrors | ForEach-Object { Write-Host ("Line {0}: {1}" -f $_.Extent.StartLineNumber, $_.Message) }
+            throw 'Packaging script contains syntax errors.'
+          }
+          $source = Get-Content -LiteralPath $path -Raw
+          $requiredOnce = @(
+            'function Invoke-Smoke(',
+            "Invoke-Checked 'dotnet' @('test'",
+            "Invoke-Checked 'dotnet' @('build'",
+            "Invoke-Checked 'dotnet' @('publish'",
+            "'SHA256SUMS.txt'",
+            '$expectedSmokeLabels = @('
+          )
+          foreach ($anchor in $requiredOnce) {
+            if ([regex]::Matches($source, [regex]::Escape($anchor)).Count -ne 1) {
+              throw "Duplicate or missing packaging step: $anchor"
+            }
+          }
+          $archLoop = 'foreach ($arch in @(''x86'',''x64''))'
+          if ([regex]::Matches($source, [regex]::Escape($archLoop)).Count -ne 2) {
+            throw 'Expected exactly two architecture loops.'
+          }
+          if ([regex]::Matches($source, [regex]::Escape("'--disable-build-servers'")).Count -ne 3) {
+            throw 'Expected build-server isolation for test, build and publish.'
+          }
+          foreach ($anchor in @('$start.UseShellExecute = $false', '$start.ArgumentList.Add($argument)', '$p.WaitForExit(30000)')) {
+            if ([regex]::Matches($source, [regex]::Escape($anchor)).Count -ne 1) {
+              throw "Missing or duplicated smoke launch invariant: $anchor"
+            }
+          }
+          $releaseSource = Get-Content -LiteralPath '.github/workflows/windows-release.yml' -Raw
+          $releaseSource = $releaseSource.Replace("`r`n", "`n")
+          $releaseFiles = @(
+            'HadramoutMikroTik-x86-Portable.zip',
+            'HadramoutMikroTik-x86-Setup.exe',
+            'HadramoutMikroTik-x64-Portable.zip',
+            'HadramoutMikroTik-x64-Setup.exe',
+            'SHA256SUMS.txt'
+          )
+          $lines = $releaseSource -split "`n"
+          foreach ($file in $releaseFiles) {
+            $block = "        uses: actions/upload-artifact@v7`n        with:`n          path: artifacts/release/$file`n          archive: false`n          if-no-files-found: error"
+            if ([regex]::Matches($releaseSource, [regex]::Escape($block)).Count -ne 1) {
+              throw "Missing or duplicated single-file raw upload: $file"
+            }
+          }
+          if (@($lines | Where-Object { $_ -ceq '        uses: actions/upload-artifact@v7' }).Count -ne 5 -or
+              @($lines | Where-Object { $_ -ceq '          archive: false' }).Count -ne 5 -or
+              @($lines | Where-Object { $_ -ceq '          path: artifacts/release/*' }).Count -ne 0) {
+            throw 'Expected only five independent release-file uploads, without a combined archive.'
+          }
+          $packageStep = $releaseSource.IndexOf('      - name: Tests then package and verify installation', [StringComparison]::Ordinal)
+          $firstUpload = $releaseSource.IndexOf('      - name: Upload HadramoutMikroTik-x86-Portable.zip', [StringComparison]::Ordinal)
+          $verifyStep = $releaseSource.IndexOf('      - name: Verify independent release artifacts and raw SHA-256 digests', [StringComparison]::Ordinal)
+          if ($packageStep -lt 0 -or $firstUpload -le $packageStep -or $verifyStep -le $firstUpload) {
+            throw 'Release packaging must precede uploads and digest verification.'
+          }
+          Write-Host 'Packaging script syntax and structure verified.'
+      - name: Tests then package and verify installation
+        shell: pwsh
+        run: ./packaging/verify-and-package.ps1
+      - name: Upload HadramoutMikroTik-x86-Portable.zip
+        id: x86_portable
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/release/HadramoutMikroTik-x86-Portable.zip
+          archive: false
+          if-no-files-found: error
+      - name: Upload HadramoutMikroTik-x86-Setup.exe
+        id: x86_setup
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/release/HadramoutMikroTik-x86-Setup.exe
+          archive: false
+          if-no-files-found: error
+      - name: Upload HadramoutMikroTik-x64-Portable.zip
+        id: x64_portable
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/release/HadramoutMikroTik-x64-Portable.zip
+          archive: false
+          if-no-files-found: error
+      - name: Upload HadramoutMikroTik-x64-Setup.exe
+        id: x64_setup
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/release/HadramoutMikroTik-x64-Setup.exe
+          archive: false
+          if-no-files-found: error
+      - name: Upload SHA256SUMS.txt
+        id: checksums
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/release/SHA256SUMS.txt
+          archive: false
+          if-no-files-found: error
+      - name: Verify independent release artifacts and raw SHA-256 digests
+        shell: pwsh
+        env:
+          X86_PORTABLE_ID: ${{ steps.x86_portable.outputs.artifact-id }}
+          X86_PORTABLE_DIGEST: ${{ steps.x86_portable.outputs.artifact-digest }}
+          X86_SETUP_ID: ${{ steps.x86_setup.outputs.artifact-id }}
+          X86_SETUP_DIGEST: ${{ steps.x86_setup.outputs.artifact-digest }}
+          X64_PORTABLE_ID: ${{ steps.x64_portable.outputs.artifact-id }}
+          X64_PORTABLE_DIGEST: ${{ steps.x64_portable.outputs.artifact-digest }}
+          X64_SETUP_ID: ${{ steps.x64_setup.outputs.artifact-id }}
+          X64_SETUP_DIGEST: ${{ steps.x64_setup.outputs.artifact-digest }}
+          CHECKSUMS_ID: ${{ steps.checksums.outputs.artifact-id }}
+          CHECKSUMS_DIGEST: ${{ steps.checksums.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = [ordered]@{
+            'HadramoutMikroTik-x86-Portable.zip' = @($env:X86_PORTABLE_ID, $env:X86_PORTABLE_DIGEST)
+            'HadramoutMikroTik-x86-Setup.exe' = @($env:X86_SETUP_ID, $env:X86_SETUP_DIGEST)
+            'HadramoutMikroTik-x64-Portable.zip' = @($env:X64_PORTABLE_ID, $env:X64_PORTABLE_DIGEST)
+            'HadramoutMikroTik-x64-Setup.exe' = @($env:X64_SETUP_ID, $env:X64_SETUP_DIGEST)
+            'SHA256SUMS.txt' = @($env:CHECKSUMS_ID, $env:CHECKSUMS_DIGEST)
+          }
+          $ids = [System.Collections.Generic.HashSet[string]]::new()
+          $manifest = @(Get-Content -LiteralPath 'artifacts/release/SHA256SUMS.txt')
+          if ($manifest.Count -ne 4) { throw 'Expected four package digests in manifest.' }
+          foreach ($name in $files.Keys) {
+            $id, $digest = $files[$name]
+            if ($id -notmatch '\A[1-9][0-9]*\z' -or -not $ids.Add($id)) {
+              throw "Missing or duplicate uploaded artifact identity: $name"
+            }
+            $hash = (Get-FileHash -LiteralPath (Join-Path 'artifacts/release' $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($digest -cne $hash) { throw "Uploaded artifact digest mismatch: $name" }
+            if ($name -ne 'SHA256SUMS.txt' -and @($manifest | Where-Object { $_ -ceq "$hash  $name" }).Count -ne 1) {
+              throw "Package manifest mismatch: $name"
+            }
+            Write-Host "Verified separate artifact: $name (id=$id, sha256=$hash)"
+          }
+          if ($ids.Count -ne 5) { throw 'Expected exactly five independent release artifacts.' }
+      - name: Test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-test-results
+          path: '**/TestResults/*.trx'
+          if-no-files-found: warn
+      - name: Smoke stage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-evidence
+          path: artifacts/smoke-evidence/*.log
+          if-no-files-found: warn

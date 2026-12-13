@@ -1,0 +1,814 @@
+<Window x:Class="Hadramout.Desktop.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="حضرموت مايكروتيك — تسجيل الدخول" Height="590" Width="760" MinHeight="440" MinWidth="520"
+ Language="en-US"
+ FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen" FontFamily="Arial" Background="{DynamicResource ShellBackgroundBrush}" Foreground="{DynamicResource InkBrush}"
+ Closing="Window_Closing" Loaded="Window_Loaded" Deactivated="Window_Deactivated">
+ <Window.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Themes/GlossyBlue.xaml"/>
+   </ResourceDictionary.MergedDictionaries>
+  </ResourceDictionary>
+ </Window.Resources>
+ <Grid x:Name="ShellRoot" Margin="16" MaxWidth="680" HorizontalAlignment="Stretch">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Border x:Name="ThemeHeader" Grid.Row="0" Background="{DynamicResource GlossyNavyBrush}" BorderBrush="#3978B6" BorderThickness="1,1,1,0" CornerRadius="10,10,0,0" Padding="16,12">
+   <DockPanel LastChildFill="True">
+    <Button x:Name="ThemeToggleButton" DockPanel.Dock="Left" Content="الوضع الليلي" Click="ThemeToggle_Click" Style="{DynamicResource HeaderGhostButtonStyle}" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="التبديل بين المظهر النهاري والوضع الليلي المعتمد v1.1" AutomationProperties.Name="تبديل المظهر النهاري والليلي"/>
+    <StackPanel>
+     <TextBlock x:Name="HeaderTitle" Text="حضرموت مايكروتيك" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource LightTextBrush}"/>
+     <TextBlock x:Name="HeaderSubtitle" Text="تسجيل الدخول إلى الراوتر • RouterOS v6 / v7" FontSize="13" Foreground="{DynamicResource HeaderDetailBrush}" Margin="0,4,0,0"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <ScrollViewer x:Name="ConnectionScroll" Grid.Row="1" Background="{DynamicResource SurfaceBrush}" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="18,14">
+    <StackPanel x:Name="LoginForm">
+     <Grid>
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="210"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="{DynamicResource GlossyNavyBrush}" CornerRadius="10" Padding="14" Margin="0,0,14,0" VerticalAlignment="Stretch">
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="حضرموت مايكروتيك" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource LightTextBrush}" TextWrapping="Wrap"/>
+        <TextBlock Text="إدارة احترافية لشبكات وكروت MikroTik" FontSize="12" Foreground="{DynamicResource HeaderDetailBrush}" TextWrapping="Wrap" Margin="0,6,0,14"/>
+        <Border Background="#22FFFFFF" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+         <TextBlock Text="API 8728 • API-SSL 8729" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource LightTextBrush}" FlowDirection="LeftToRight" TextAlignment="Right"/>
+        </Border>
+        <Border Background="#22FFFFFF" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+         <TextBlock Text="RouterOS v6 / v7" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource LightTextBrush}" FlowDirection="LeftToRight" TextAlignment="Right"/>
+        </Border>
+        <Border Background="#22FFFFFF" CornerRadius="6" Padding="8,6">
+         <TextBlock Text="تشغيل محلي آمن Local-First" FontSize="11.5" Foreground="{DynamicResource HeaderDetailBrush}" TextWrapping="Wrap"/>
+        </Border>
+       </StackPanel>
+      </Border>
+      <StackPanel x:Name="InputPanel" Grid.Column="1">
+     <TextBlock Text="بيانات تسجيل الدخول" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,10"/>
+     <WrapPanel Margin="0,0,0,10">
+      <RadioButton x:Name="LocalRouteInput" GroupName="ConnectionRoute" Content="محلي" IsChecked="True" Margin="0,0,18,0"/>
+      <RadioButton x:Name="VpnRouteInput" GroupName="ConnectionRoute" Content="عن بعد عبر VPN قائم" Margin="0,0,12,0"/>
+     </WrapPanel>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,10,0">
+       <TextBlock Text="عنوان الراوتر"/>
+       <TextBox x:Name="HostInput" MaxLength="253" FlowDirection="LeftToRight" Margin="0,4,0,10" AutomationProperties.Name="عنوان الراوتر"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+       <TextBlock Text="منفذ API"/>
+       <TextBox x:Name="PortInput" Text="8728" MaxLength="5" FlowDirection="LeftToRight" Margin="0,4,0,10" AutomationProperties.Name="منفذ الاتصال"/>
+      </StackPanel>
+     </Grid>
+     <TextBlock Text="اسم المستخدم"/>
+     <TextBox x:Name="UsernameInput" Text="admin" MaxLength="4096" FlowDirection="LeftToRight" Margin="0,4,0,10" AutomationProperties.Name="اسم المستخدم"/>
+     <TextBlock Text="كلمة المرور"/>
+     <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Background="White" Margin="0,4,0,10">
+      <Grid FlowDirection="LeftToRight">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+       <PasswordBox x:Name="PasswordInput" Grid.Column="0" MaxLength="4096" BorderThickness="0" Margin="0" AutomationProperties.Name="كلمة المرور"/>
+       <TextBox x:Name="RevealedPasswordInput" Grid.Column="0" Visibility="Collapsed" IsReadOnly="True" IsUndoEnabled="False" Focusable="False" IsHitTestVisible="False" BorderThickness="0" Margin="0"/>
+       <Button x:Name="PasswordEyeButton" Grid.Column="1" Click="PasswordEye_Click" ToolTip="إظهار كلمة المرور" AutomationProperties.Name="إظهار كلمة المرور" Margin="0" Padding="4" MinWidth="0">
+        <Grid Width="20" Height="16">
+         <Path Data="M 1,8 C 5,0 15,0 19,8 C 15,16 5,16 1,8 Z M 10,5 A 3,3 0 1 0 10,11 A 3,3 0 1 0 10,5" Stroke="#164F91" StrokeThickness="1.5"/>
+         <Path x:Name="PasswordEyeSlash" Data="M 2,15 L 18,1" Stroke="#164F91" StrokeThickness="2" Visibility="Collapsed"/>
+        </Grid>
+       </Button>
+      </Grid>
+     </Border>
+     <TextBlock x:Name="RouteHint" Text="استخدم عنوان الراوتر الخاص عبر الشبكة المحلية الموثوقة." Foreground="{DynamicResource MutedInkBrush}" TextWrapping="Wrap" FontSize="12"/>
+     <CheckBox x:Name="UseTlsInput" Content="API-SSL (اختياري)" Margin="0,8,0,4" IsChecked="False" Click="TransportMode_Click"/>
+     <Expander x:Name="SecurityExpander" Header="شهادة API-SSL (اختياري)" IsExpanded="False" Visibility="Collapsed" Margin="0,12,0,5" Background="{DynamicResource SurfaceBrush}">
+      <StackPanel Margin="12,8">
+       <TextBlock Text="اسم الشهادة (اتركه فارغاً لاستخدام عنوان الراوتر)" TextWrapping="Wrap"/>
+       <TextBox x:Name="CertificateNameInput" MaxLength="253" FlowDirection="LeftToRight" Margin="0,3,0,9" AutomationProperties.Name="اسم الشهادة"/>
+       <TextBlock Text="بصمة شهادة الراوتر SHA-256 (64 رمزاً)"/>
+       <TextBox x:Name="PinInput" MaxLength="64" FlowDirection="LeftToRight" Margin="0,3,0,9" AutomationProperties.Name="بصمة الشهادة"/>
+       <TextBlock Text="شهادة CA العامة (DER)"/>
+       <DockPanel Margin="0,3,0,8">
+        <Button DockPanel.Dock="Right" Content="اختيار ملف" Click="ChooseCa_Click"/>
+        <TextBox x:Name="CaPathInput" IsReadOnly="True" FlowDirection="LeftToRight" AutomationProperties.Name="مسار شهادة CA"/>
+       </DockPanel>
+       <TextBlock Text="تحقق من الشهادة والبصمة من مصدر مستقل. لا يتم تجاوز التحقق أو قبول شهادة مجهولة تلقائياً." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+      </StackPanel>
+     </Expander>
+     <CheckBox x:Name="RememberLoginInput" Content="حفظ بيانات تسجيل الدخول بعد نجاح الاتصال" IsChecked="False" IsEnabled="False" Margin="0,8,0,8"/>
+     <TextBlock Text="اختيار راوتر محفوظ (اختياري)" Margin="0,6,0,4"/>
+     <DockPanel>
+      <Button x:Name="SavedLoginButton" DockPanel.Dock="Right" Content="اتصال بالمحفوظ" Click="SavedLogin_Click" IsEnabled="False"/>
+      <ComboBox x:Name="SavedLoginInput" DisplayMemberPath="DisplayName" AutomationProperties.Name="اختيار راوتر محفوظ" Margin="0,4,0,4"/>
+     </DockPanel>
+      </StackPanel>
+     </Grid>
+    </StackPanel>
+    <StackPanel x:Name="ConnectedView" Visibility="Collapsed" Margin="0,8,0,0">
+     <TextBlock Text="لوحة العمل" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource InkBrush}"/>
+     <TextBlock Text="تم قبول تسجيل الدخول. لا يوجد اتصال نشط الآن." Margin="0,6,0,12" TextWrapping="Wrap" Foreground="#14683D"/>
+     <TabControl x:Name="WorkspaceTabs" SelectedIndex="0" MinHeight="340" FlowDirection="LeftToRight"
+                 TabStripPlacement="Right" Style="{DynamicResource WorkspaceNavigationStyle}"
+                 ItemContainerStyle="{DynamicResource WorkspaceNavigationItemStyle}"
+                 AutomationProperties.Name="القائمة الجانبية للوحة العمل">
+      <TabItem x:Name="WorkspaceOverviewTab" Header="الرئيسية">
+       <TabItem.Resources>
+        <!-- UI-01: native dashboard foundation from the approved v1.0 reference. -->
+        <Style x:Key="DashboardCardStyle" TargetType="Border">
+         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+         <Setter Property="BorderThickness" Value="1,1,1,3"/>
+         <Setter Property="CornerRadius" Value="9"/>
+         <Setter Property="Padding" Value="12"/>
+         <Setter Property="Margin" Value="3"/>
+        </Style>
+        <Style x:Key="DashboardSectionTitleStyle" TargetType="TextBlock">
+         <Setter Property="FontSize" Value="18"/>
+         <Setter Property="FontWeight" Value="Bold"/>
+         <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+         <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+       </TabItem.Resources>
+       <StackPanel Margin="12">
+        <TextBlock Text="الرئيسية" FontSize="24" FontWeight="Bold" Margin="3,0,3,8"/>
+        <Border Style="{StaticResource DashboardCardStyle}" BorderBrush="#397FC4">
+         <StackPanel>
+          <TextBlock Text="آخر تحقق من الاتصال" Style="{StaticResource DashboardSectionTitleStyle}"/>
+        <TextBlock x:Name="ConnectedRouterText" Margin="0,2,0,6" FontSize="16" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ConnectedVersionText" FlowDirection="LeftToRight" FontSize="18" FontWeight="Bold" Margin="0,4,0,8" TextWrapping="Wrap"/>
+        <TextBlock Text="هذه نتيجة التحقق الأخير من الراوتر. لا تعرض اللوحة قياسات أو جلسات مباشرة." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+         </StackPanel>
+        </Border>
+        <WrapPanel Margin="3,8,3,0">
+         <Button x:Name="DashboardConnectionsButton" Content="الاتصالات المحفوظة" Click="DashboardConnections_Click"/>
+         <Button x:Name="DashboardPlansButton" Content="الباقات المحلية" Click="OpenPlans_Click"/>
+         <Button x:Name="DashboardDiagnosticsButton" Content="أدوات التشخيص" Click="DashboardDiagnostics_Click"/>
+         <Button x:Name="DashboardCardsButton" Content="الكروت والدفعات" Tag="cards" Click="WorkspaceModule_Click"/>
+         <Button x:Name="DashboardSessionsButton" Content="الجلسات والمتصلون" Tag="sessions" Click="WorkspaceModule_Click"/>
+         <Button x:Name="DashboardMonitoringButton" Content="مراقبة الشبكات" Tag="monitoring" Click="WorkspaceModule_Click"/>
+        </WrapPanel>
+        <TextBlock Text="ملخص قاعدة البيانات المحلية" Style="{StaticResource DashboardSectionTitleStyle}" Margin="3,16,3,6"/>
+        <TextBlock Text="تشمل الأعداد جميع المواقع المسجلة في البرنامج، وليست إحصائيات الراوتر الحالي. الحجز لا يعني إنشاء كرت على الراوتر." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+        <UniformGrid Columns="2" Margin="0,8,0,6">
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="المواقع المحلية" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalSitesCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الراوترات المسجلة" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalRoutersCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الخدمات المسجلة" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalBackendsCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الباقات المحلية" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalPlansCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الدفعات المحلية" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalBatchesCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الأسماء المحجوزة محلياً" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <TextBlock x:Name="LocalReservedCount" Text="—" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+        <TextBlock x:Name="LocalInventoryStatus" Text="لم تُقرأ البيانات المحلية بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <Button x:Name="LocalInventoryButton" Content="تحديث الملخص المحلي" Click="LocalInventory_Click" IsEnabled="False" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+        <TextBlock Text="حالة الراوتر والخدمات" Style="{StaticResource DashboardSectionTitleStyle}" Margin="3,16,3,4"/>
+        <TextBlock x:Name="ServiceObservationTarget" Text="لم يُحدد راوتر API-SSL للقراءات." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+        <Border Style="{StaticResource DashboardCardStyle}"><StackPanel>
+         <TextBlock Text="حزم RouterOS وحالة User Manager" FontWeight="Bold" TextWrapping="Wrap"/>
+         <TextBlock Text="{Binding Text, ElementName=RouterPackagesVersion}" TextWrapping="Wrap"/>
+         <TextBlock Text="{Binding Text, ElementName=RouterPackagesUmState}" TextWrapping="Wrap"/>
+         <Button Content="فتح خدمات الراوتر والحزم" Click="WorkspacePackagesPage_Click"/>
+        </StackPanel></Border>
+        <UniformGrid Columns="2">
+         <Border Style="{StaticResource DashboardCardStyle}"><StackPanel><TextBlock Text="Hotspot — الحسابات المرئية" TextWrapping="Wrap" FontWeight="Bold"/><TextBlock Text="{Binding Text, ElementName=HotspotObservedCount}" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/><TextBlock Text="{Binding Text, ElementName=HotspotObservedStatus}" TextWrapping="Wrap"/><Button Content="فتح الخدمة" Tag="hotspot" Click="WorkspaceModule_Click"/></StackPanel></Border>
+         <Border Style="{StaticResource DashboardCardStyle}"><StackPanel><TextBlock Text="User Manager v6 — الحسابات المرئية" TextWrapping="Wrap" FontWeight="Bold"/><TextBlock Text="{Binding Text, ElementName=Um6ObservedCount}" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/><TextBlock Text="{Binding Text, ElementName=Um6ObservedStatus}" TextWrapping="Wrap"/><Button Content="فتح الخدمة" Tag="um6" Click="WorkspaceModule_Click"/></StackPanel></Border>
+         <Border Style="{StaticResource DashboardCardStyle}"><StackPanel><TextBlock Text="User Manager v7 — الحسابات المرئية" TextWrapping="Wrap" FontWeight="Bold"/><TextBlock Text="{Binding Text, ElementName=Um7ObservedCount}" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/><TextBlock Text="{Binding Text, ElementName=Um7ObservedStatus}" TextWrapping="Wrap"/><Button Content="فتح الخدمة" Tag="um7" Click="WorkspaceModule_Click"/></StackPanel></Border>
+         <Border Style="{StaticResource DashboardCardStyle}"><StackPanel><TextBlock Text="PPPoE — الحسابات المرئية" TextWrapping="Wrap" FontWeight="Bold"/><TextBlock Text="{Binding Text, ElementName=PppoeObservedCount}" FontSize="24" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/><TextBlock Text="{Binding Text, ElementName=PppoeObservedStatus}" TextWrapping="Wrap"/><Button Content="فتح الخدمة" Tag="pppoe" Click="WorkspaceModule_Click"/></StackPanel></Border>
+        </UniformGrid>
+        <TextBlock Text="حالة الكروت الفعلية غير مقاسة. الجلسات وأداء الراوتر يعرضان آخر قراءة عند الطلب." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}" Margin="3,0,3,6"/>
+        <UniformGrid Columns="2">
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="الجلسات النشطة — آخر قراءة" TextWrapping="Wrap" FontWeight="Bold"/>
+           <TextBlock Text="{Binding Text, ElementName=HotspotSessionCountText}" TextWrapping="Wrap"/>
+           <TextBlock Text="{Binding Text, ElementName=PppoeSessionCountText}" TextWrapping="Wrap"/>
+           <TextBlock Text="الأعداد مستقلة وليست مجموع مشتركين فريدين." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <Button Content="فتح الجلسات" Tag="sessions" Click="WorkspaceModule_Click"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="أداء الراوتر" TextWrapping="Wrap" FontWeight="Bold"/>
+           <TextBlock Text="{Binding Text, ElementName=ResourceCpuText}" TextWrapping="Wrap"/>
+           <TextBlock Text="{Binding Text, ElementName=ResourceMemoryText}" TextWrapping="Wrap"/>
+           <TextBlock Text="{Binding Text, ElementName=ResourceUptimeText}" TextWrapping="Wrap"/>
+           <TextBlock Text="{Binding Text, ElementName=ResourceStatusText}" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+           <Button Content="فتح مراقبة الراوتر" Tag="monitoring" Click="WorkspaceModule_Click"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="حالة الكروت الفعلية" TextWrapping="Wrap" FontWeight="Bold"/>
+           <TextBlock Text="غير مقاسة" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}" Margin="0,4,0,0"/>
+          </StackPanel>
+         </Border>
+         <Border Style="{StaticResource DashboardCardStyle}">
+          <StackPanel>
+           <TextBlock Text="أكثر الباقات استخداماً" TextWrapping="Wrap" FontWeight="Bold"/>
+           <TextBlock Text="لا توجد قراءة مؤكدة" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}" Margin="0,4,0,0"/>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="WorkspaceConnectionsTab" Header="الشبكات والاتصالات">
+       <StackPanel Margin="12">
+        <TextBlock Text="الشبكات والاتصالات" FontWeight="Bold" FontSize="24" Margin="0,0,0,8"/>
+        <TextBlock Text="هذه سجلات محلية، ولا تعني وجود اتصال نشط أو صحة الاعتماد. فتح الصفحة وتحديثها لا يبدأ أي اتصال بالراوتر." TextWrapping="Wrap"/>
+        <Button x:Name="WorkspaceRefreshProfilesButton" Content="تحديث الاتصالات المحفوظة محلياً" Click="WorkspaceRefreshProfiles_Click" IsEnabled="False" HorizontalAlignment="Right" Margin="0,8,0,4"/>
+        <TextBlock x:Name="WorkspaceProfilesRefreshStatus" Text="لم تُقرأ قائمة الاتصالات بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,8,0,4">
+         <StackPanel>
+          <TextBlock Text="API-SSL — اتصالات محفوظة" FontWeight="Bold" FontSize="16"/>
+          <TextBlock Text="{Binding Text, ElementName=SavedListStatus}" TextWrapping="Wrap" Margin="0,6,0,4"/>
+          <DataGrid x:Name="WorkspaceTlsProfilesGrid" ItemsSource="{Binding ItemsSource, ElementName=SavedRouterInput}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" MaxHeight="230" MinHeight="85" Margin="0,4,0,8">
+          <DataGrid.Columns>
+           <DataGridTextColumn Header="الموقع" Binding="{Binding SiteName}" Width="*"/>
+           <DataGridTextColumn Header="الراوتر" Binding="{Binding RouterName}" Width="*"/>
+           <DataGridTextColumn Header="العنوان" Binding="{Binding Host}" Width="*"/>
+           <DataGridTextColumn Header="المنفذ" Binding="{Binding Port}" Width="Auto"/>
+           <DataGridCheckBoxColumn Header="اعتماد محفوظ" Binding="{Binding HasStoredCredentials}" Width="Auto"/>
+          </DataGrid.Columns>
+         </DataGrid>
+         </StackPanel>
+        </Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,4,0,4">
+         <StackPanel>
+          <TextBlock Text="API العادي — محفوظات محلية فقط" FontWeight="Bold" FontSize="16"/>
+          <TextBlock Text="لا يثبت API العادي هوية الراوتر بشهادة ولا يشفر الاتصال بذاته." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+          <TextBlock Text="{Binding Text, ElementName=OrdinarySavedStatus}" TextWrapping="Wrap" Margin="0,6,0,4"/>
+          <DataGrid x:Name="WorkspaceOrdinaryProfilesGrid" ItemsSource="{Binding ItemsSource, ElementName=OrdinarySavedList}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" MaxHeight="230" MinHeight="85" Margin="0,4,0,8">
+          <DataGrid.Columns>
+           <DataGridTextColumn Header="الموقع" Binding="{Binding SiteName}" Width="*"/>
+           <DataGridTextColumn Header="الراوتر" Binding="{Binding RouterName}" Width="*"/>
+           <DataGridTextColumn Header="العنوان" Binding="{Binding Host}" Width="*"/>
+           <DataGridTextColumn Header="المنفذ" Binding="{Binding Port}" Width="Auto"/>
+           <DataGridCheckBoxColumn Header="اعتماد محفوظ" Binding="{Binding HasStoredCredentials}" Width="Auto"/>
+          </DataGrid.Columns>
+         </DataGrid>
+         </StackPanel>
+        </Border>
+        <Button x:Name="WorkspaceSavedButton" Content="فتح أدوات الاتصالات المحفوظة" Click="WorkspaceSaved_Click" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="WorkspaceServicesTab" Header="خدمات الراوتر">
+       <StackPanel Margin="12">
+        <TextBlock Text="خدمات الراوتر" FontWeight="Bold" FontSize="20"/>
+        <TextBlock Text="انتقل إلى صفحة الخدمة داخل مساحة العمل دون اتصال أو استعلام آلي." Margin="0,8,0,4" TextWrapping="Wrap"/>
+        <UniformGrid Columns="2" Margin="0,4,0,10">
+         <Button x:Name="ServiceModuleHotspotButton" Content="صفحة Hotspot" Tag="hotspot" Click="WorkspaceModule_Click"/>
+         <Button x:Name="ServiceModuleUm6Button" Content="صفحة User Manager v6" Tag="um6" Click="WorkspaceModule_Click"/>
+         <Button x:Name="ServiceModuleUm7Button" Content="صفحة User Manager v7" Tag="um7" Click="WorkspaceModule_Click"/>
+         <Button x:Name="ServiceModulePppoeButton" Content="صفحة PPPoE" Tag="pppoe" Click="WorkspaceModule_Click"/>
+        </UniformGrid>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,4,0,8">
+         <StackPanel>
+          <TextBlock Text="راوتر القراءة" FontWeight="Bold" FontSize="16"/>
+          <ComboBox x:Name="WorkspacePackageTargetInput" ItemsSource="{Binding ItemsSource, ElementName=SavedRouterInput}" SelectedItem="{Binding SelectedItem, ElementName=SavedRouterInput, Mode=TwoWay}" DisplayMemberPath="DisplayName" AutomationProperties.Name="راوتر API-SSL للقراءة" Margin="0,6,0,4"/>
+          <TextBlock Text="اختيار الراوتر لا يبدأ اتصالاً. اضغط تحديث للقراءة بعد التأكيد." TextWrapping="Wrap"/>
+          <Button x:Name="RouterPackagesReadButton" Content="تحديث حزم RouterOS" Click="WorkspacePackagesRead_Click" IsEnabled="False" HorizontalAlignment="Right"/>
+          <TextBlock x:Name="RouterPackagesVersion" Text="إصدار الحزم: غير مقروء" FontWeight="Bold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="RouterPackagesUmState" Text="User Manager: غير مقروء" TextWrapping="Wrap"/>
+          <TextBlock x:Name="RouterPackagesStatus" Text="لم تُقرأ الحزم بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <DataGrid x:Name="RouterPackagesGrid" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False" EnableRowVirtualization="True" MinHeight="90" MaxHeight="300" Margin="0,8,0,4">
+           <DataGrid.Columns>
+            <DataGridTextColumn Header="الحزمة" Binding="{Binding Name}" Width="*"/>
+            <DataGridTextColumn Header="الإصدار" Binding="{Binding Version}" Width="*"/>
+            <DataGridTextColumn Header="الحالة" Binding="{Binding State}" Width="*"/>
+            <DataGridTextColumn Header="مجدولة" Binding="{Binding Scheduled}" Width="*"/>
+           </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="حالة الحزمة لا تثبت تشغيل الخدمة أو صلاحيات إدارتها. هذه ليست قائمة باقات المشتركين." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+         </StackPanel>
+        </Border>
+        <TextBlock Text="أدوات القراءة التشخيصية الصريحة" FontWeight="Bold" FontSize="16"/>
+        <TextBlock Text="اختر الخدمة لفتح أداة القراءة الحالية. يلزم اختيار راوتر API-SSL محفوظ وتأكيد الفحص المعزول؛ لا تبدأ القراءة من القائمة." Margin="0,8,0,12" TextWrapping="Wrap"/>
+        <Button x:Name="WorkspaceHotspotButton" Content="Hotspot — فحص عدد المستخدمين" Tag="0" Click="WorkspaceServiceChoice_Click" HorizontalContentAlignment="Right"/>
+        <Button x:Name="WorkspaceUm6Button" Content="User Manager v6 — فحص الخدمة" Tag="1" Click="WorkspaceServiceChoice_Click" HorizontalContentAlignment="Right"/>
+        <Button x:Name="WorkspaceUm7Button" Content="User Manager v7 — فحص الخدمة" Tag="2" Click="WorkspaceServiceChoice_Click" HorizontalContentAlignment="Right"/>
+        <Button x:Name="WorkspacePppoeButton" Content="PPPoE — فحص الخدمة" Tag="3" Click="WorkspaceServiceChoice_Click" HorizontalContentAlignment="Right"/>
+        <TextBlock Text="إدارة المستخدمين والباقات وإنشاء الكروت ليست متاحة من هذه الصفحة بعد. لا تثبت القائمة دعم الخدمة على الراوتر المختار." Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="ModuleHotspot" Header="Hotspot"><StackPanel Margin="12"><TextBlock Text="Hotspot" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="الأداة المتاحة: فحص قراءة الخدمة عبر اتصال API-SSL محفوظ. لا توجد جلسة مستمرة." TextWrapping="Wrap" /><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="المستخدمون والجلسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,4,0,8"><StackPanel>
+<TextBlock Text="الحسابات المرئية في آخر قراءة" FontWeight="Bold"/>
+<TextBlock x:Name="HotspotObservedCount" Text="—" FontSize="26" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+<TextBlock x:Name="HotspotObservedStatus" Text="لم تُقرأ الخدمة بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+<WrapPanel><Button x:Name="HotspotReadButton" Content="تحديث عدد الحسابات" Click="WorkspaceServiceRead_Click" Tag="0" IsEnabled="False"/><Button Content="اختيار راوتر API-SSL محفوظ" Click="WorkspaceServiceChoice_Click" Tag="0"/></WrapPanel>
+<TextBlock Text="العدد لا يمثل المتصلين الآن أو الكروت النشطة أو المبيعات." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+</StackPanel></Border><WrapPanel><Button Content="إضافة مستخدم" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="بحث وتصفية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="المتصلون الآن" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعديل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعطيل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="حذف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="الباقات والسياسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><WrapPanel><Button Content="البروفايلات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الاستهلاك" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الصلاحية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><TextBlock Text="الأزرار المعطلة توضّح الوظائف غير المربوطة بعد." TextWrapping="Wrap" /></StackPanel></TabItem>
+      <TabItem x:Name="ModuleUm6" Header="User Manager v6"><StackPanel Margin="12"><TextBlock Text="User Manager v6" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="الأداة المتاحة: فحص قراءة الخدمة عبر اتصال API-SSL محفوظ. لا توجد جلسة مستمرة." TextWrapping="Wrap" /><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="المستخدمون والجلسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,4,0,8"><StackPanel>
+<TextBlock Text="الحسابات المرئية في آخر قراءة" FontWeight="Bold"/>
+<TextBlock x:Name="Um6ObservedCount" Text="—" FontSize="26" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+<TextBlock x:Name="Um6ObservedStatus" Text="لم تُقرأ الخدمة بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+<WrapPanel><Button x:Name="Um6ReadButton" Content="تحديث عدد الحسابات" Click="WorkspaceServiceRead_Click" Tag="1" IsEnabled="False"/><Button Content="اختيار راوتر API-SSL محفوظ" Click="WorkspaceServiceChoice_Click" Tag="1"/></WrapPanel>
+<TextBlock Text="العدد لا يمثل المتصلين الآن أو الكروت النشطة أو المبيعات." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+</StackPanel></Border><WrapPanel><Button Content="إضافة مستخدم" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="بحث وتصفية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="المتصلون الآن" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعديل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعطيل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="حذف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="الباقات والسياسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><WrapPanel><Button Content="الباقات والملفات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الاستهلاك" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الصلاحية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><TextBlock Text="الأزرار المعطلة توضّح الوظائف غير المربوطة بعد." TextWrapping="Wrap" /></StackPanel></TabItem>
+      <TabItem x:Name="ModuleUm7" Header="User Manager v7"><StackPanel Margin="12"><TextBlock Text="User Manager v7" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="الأداة المتاحة: فحص قراءة الخدمة عبر اتصال API-SSL محفوظ. لا توجد جلسة مستمرة." TextWrapping="Wrap" /><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="المستخدمون والجلسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,4,0,8"><StackPanel>
+<TextBlock Text="الحسابات المرئية في آخر قراءة" FontWeight="Bold"/>
+<TextBlock x:Name="Um7ObservedCount" Text="—" FontSize="26" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+<TextBlock x:Name="Um7ObservedStatus" Text="لم تُقرأ الخدمة بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+<WrapPanel><Button x:Name="Um7ReadButton" Content="تحديث عدد الحسابات" Click="WorkspaceServiceRead_Click" Tag="2" IsEnabled="False"/><Button Content="اختيار راوتر API-SSL محفوظ" Click="WorkspaceServiceChoice_Click" Tag="2"/></WrapPanel>
+<TextBlock Text="العدد لا يمثل المتصلين الآن أو الكروت النشطة أو المبيعات." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+</StackPanel></Border><WrapPanel><Button Content="إضافة مستخدم" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="بحث وتصفية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="المتصلون الآن" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعديل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعطيل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="حذف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="الباقات والسياسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><WrapPanel><Button Content="الباقات والمجموعات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الاستهلاك" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الصلاحية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><TextBlock Text="الأزرار المعطلة توضّح الوظائف غير المربوطة بعد." TextWrapping="Wrap" /></StackPanel></TabItem>
+      <TabItem x:Name="ModulePppoe" Header="PPPoE"><StackPanel Margin="12"><TextBlock Text="PPPoE" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="الأداة المتاحة: فحص قراءة الخدمة عبر اتصال API-SSL محفوظ. لا توجد جلسة مستمرة." TextWrapping="Wrap" /><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="المستخدمون والجلسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,4,0,8"><StackPanel>
+<TextBlock Text="الحسابات المرئية في آخر قراءة" FontWeight="Bold"/>
+<TextBlock x:Name="PppoeObservedCount" Text="—" FontSize="26" FontWeight="Bold" FlowDirection="LeftToRight" TextAlignment="Right"/>
+<TextBlock x:Name="PppoeObservedStatus" Text="لم تُقرأ الخدمة بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+<WrapPanel><Button x:Name="PppoeReadButton" Content="تحديث عدد الحسابات" Click="WorkspaceServiceRead_Click" Tag="3" IsEnabled="False"/><Button Content="اختيار راوتر API-SSL محفوظ" Click="WorkspaceServiceChoice_Click" Tag="3"/></WrapPanel>
+<TextBlock Text="العدد لا يمثل المتصلين الآن أو الكروت النشطة أو المبيعات." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+</StackPanel></Border><WrapPanel><Button Content="إضافة مشترك" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="بحث وتصفية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="المتصلون الآن" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعديل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="تعطيل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="حذف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="الباقات والسياسات" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><WrapPanel><Button Content="باقات PPPoE" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الاستهلاك" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="عرض الصلاحية" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><TextBlock Text="الأزرار المعطلة توضّح الوظائف غير المربوطة بعد." TextWrapping="Wrap" /></StackPanel></TabItem>
+      <TabItem x:Name="ModulePlans" Header="الباقات"><StackPanel Margin="12"><TextBlock Text="الباقات" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="قراءة محلية تشمل جميع المواقع، ولا تؤكد وجود الباقة على الراوتر." TextWrapping="Wrap" /><TextBlock Text="البحث في السجلات المحلية (الموقع، الراوتر، الباقة)"/><TextBox x:Name="PlansSearch" MaxLength="128" Margin="0,4,0,4"/><TextBlock Text="تصفية حسب الخدمة"/><ComboBox x:Name="PlansServiceFilter" SelectedIndex="0" Margin="0,4,0,4"><ComboBoxItem Content="كل الخدمات" Tag="all"/><ComboBoxItem Content="Hotspot" Tag="Hotspot"/><ComboBoxItem Content="User Manager v6" Tag="UserManager6"/><ComboBoxItem Content="User Manager v7" Tag="UserManager7"/><ComboBoxItem Content="PPPoE" Tag="Pppoe"/></ComboBox><WrapPanel><Button x:Name="PlansPrevious" Content="السابق" Tag="plans:previous" Click="WorkspaceCatalog_Click" IsEnabled="False"/><Button x:Name="PlansNext" Content="التالي" Tag="plans:next" Click="WorkspaceCatalog_Click" IsEnabled="False"/></WrapPanel><Button x:Name="PlansCatalogRefresh" Content="تحديث الباقات المحلية" Click="WorkspaceCatalog_Click" Tag="plans" IsEnabled="False"/><TextBlock Text="لم تُقرأ البيانات بعد." TextWrapping="Wrap" x:Name="PlansCatalogStatus"/><DataGrid x:Name="PlansCatalogGrid" SelectionMode="Single" SelectionChanged="PlanSelection_Changed" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" MaxHeight="300" MinHeight="130" Margin="0,8,0,4"><DataGrid.Columns><DataGridTextColumn Header="الموقع" Binding="{Binding Site}" Width="*"/><DataGridTextColumn Header="الراوتر" Binding="{Binding Router}" Width="*"/><DataGridTextColumn Header="الخدمة" Binding="{Binding Backend}" Width="*"/><DataGridTextColumn Header="الباقة" Binding="{Binding Plan}" Width="*"/><DataGridTextColumn Header="الدفعات المحلية" Binding="{Binding Count}" Width="*"/></DataGrid.Columns></DataGrid>
+<Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6">
+ <StackPanel>
+  <TextBlock Text="قالب الكرت للباقة المحددة" FontWeight="Bold"/>
+  <TextBlock x:Name="PlanPreviewScopeText" Text="اختر باقة محلية للكروت." TextWrapping="Wrap"/>
+  <ComboBox x:Name="PlanPreviewSlotInput" IsEnabled="False" SelectionChanged="PlanPreviewSlot_Changed" AutomationProperties.Name="قالب الباقة" Margin="0,4,0,4">
+   <ComboBoxItem Content="القالب الافتراضي"/><ComboBoxItem Content="قالب 1"/><ComboBoxItem Content="قالب 2"/>
+   <ComboBoxItem Content="قالب 3"/><ComboBoxItem Content="قالب 4"/><ComboBoxItem Content="قالب 5"/>
+   <ComboBoxItem Content="قالب 6"/><ComboBoxItem Content="قالب 7"/><ComboBoxItem Content="قالب 8"/>
+  </ComboBox>
+  <WrapPanel><Button x:Name="AssignPlanPreviewButton" Content="حفظ قالب الباقة" IsEnabled="False" Click="AssignPlanPreview_Click"/>
+   <Button x:Name="OpenPlanPreviewButton" Content="فتح قالب الباقة المحفوظ" IsEnabled="False" Click="OpenPlanPreview_Click"/>
+   <Button x:Name="UnassignPlanPreviewButton" Content="فك ربط القالب" IsEnabled="False" Click="UnassignPlanPreview_Click"/></WrapPanel>
+  <TextBlock x:Name="PlanPreviewStatus" Text="لم يُقرأ الربط بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+  <TextBlock Text="اختيار محلي للمعاينة فقط. التعديل اللاحق للقالب ينعكس على الباقات المرتبطة به. لا يغيّر الباقات على الراوتر أو الدفعات السابقة، ولا ينفذ الطباعة." TextWrapping="Wrap"/>
+ </StackPanel>
+</Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="إدارة الباقات المحلية (الاسم والراوتر والخدمة فقط)" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/>
+<TextBlock Text="اختر راوتراً محفوظاً؛ هذا لا يضيف باقة إلى الراوتر." TextWrapping="Wrap"/>
+<ComboBox x:Name="PlanRouterInput" DisplayMemberPath="DisplayName" Margin="0,4,0,4"/>
+<ComboBox x:Name="PlanBackendInput" SelectedIndex="0" Margin="0,4,0,4"><ComboBoxItem Content="Hotspot" Tag="Hotspot"/><ComboBoxItem Content="User Manager v6" Tag="UserManager6"/><ComboBoxItem Content="User Manager v7" Tag="UserManager7"/><ComboBoxItem Content="PPPoE" Tag="Pppoe"/></ComboBox>
+<TextBox x:Name="PlanNameInput" MaxLength="128" Margin="0,4,0,4" AutomationProperties.Name="اسم الباقة المحلية"/>
+<TextBlock x:Name="PlanWriteStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Text="لم تُنفذ عملية حفظ."/><WrapPanel><Button x:Name="CreateLocalPlanButton" Content="إضافة باقة محلية" Click="CreateLocalPlan_Click" IsEnabled="False"/><Button x:Name="CreateLocalBatchButton" Content="إنشاء دفعة فارغة للباقة المحددة" Click="CreateLocalBatch_Click" IsEnabled="False"/><Button x:Name="OpenPlanBatchesButton" Content="عرض دفعات الباقة المحددة" Click="OpenPlanBatches_Click" IsEnabled="False"/><Button Content="تعديل" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="حذف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="مزامنة من الراوتر" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border></StackPanel></TabItem>
+      <TabItem x:Name="ModuleCards" Header="الكروت والدفعات"><StackPanel Margin="12"><TextBlock Text="الكروت والدفعات" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock Text="عدد الأسماء المحجوزة محلياً لا يساوي عدد الكروت المنشأة أو المباعة." TextWrapping="Wrap" /><TextBlock Text="البحث في السجلات المحلية (الموقع، الراوتر، الباقة)"/><TextBlock x:Name="BatchesScopeText" Text="جميع الباقات المحلية." TextWrapping="Wrap"/><Button x:Name="ClearBatchesScopeButton" Content="إلغاء تحديد الباقة" IsEnabled="False" Click="ClearBatchesScope_Click" HorizontalAlignment="Right"/><TextBox x:Name="BatchesSearch" MaxLength="128" Margin="0,4,0,4"/><TextBlock Text="تصفية حسب الخدمة"/><ComboBox x:Name="BatchesServiceFilter" SelectedIndex="0" Margin="0,4,0,4"><ComboBoxItem Content="كل الخدمات" Tag="all"/><ComboBoxItem Content="Hotspot" Tag="Hotspot"/><ComboBoxItem Content="User Manager v6" Tag="UserManager6"/><ComboBoxItem Content="User Manager v7" Tag="UserManager7"/></ComboBox><WrapPanel><Button x:Name="BatchesPrevious" Content="السابق" Tag="batches:previous" Click="WorkspaceCatalog_Click" IsEnabled="False"/><Button x:Name="BatchesNext" Content="التالي" Tag="batches:next" Click="WorkspaceCatalog_Click" IsEnabled="False"/></WrapPanel><Button x:Name="BatchesCatalogRefresh" Content="تحديث الدفعات المحلية" Click="WorkspaceCatalog_Click" Tag="batches" IsEnabled="False"/><TextBlock Text="لم تُقرأ البيانات بعد." TextWrapping="Wrap" x:Name="BatchesCatalogStatus"/><DataGrid x:Name="BatchesCatalogGrid" SelectionMode="Single" SelectionChanged="BatchSelection_Changed" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" MaxHeight="300" MinHeight="130" Margin="0,8,0,4"><DataGrid.Columns><DataGridTextColumn Header="الموقع" Binding="{Binding Site}" Width="*"/><DataGridTextColumn Header="الراوتر" Binding="{Binding Router}" Width="*"/><DataGridTextColumn Header="الخدمة" Binding="{Binding Backend}" Width="*"/><DataGridTextColumn Header="الباقة" Binding="{Binding Plan}" Width="*"/><DataGridTextColumn Header="معرّف الدفعة" Binding="{Binding Batch}" Width="*"/><DataGridTextColumn Header="الأسماء المحجوزة" Binding="{Binding Count}" Width="*"/></DataGrid.Columns></DataGrid><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="تجهيز الكروت محلياً" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><TextBlock x:Name="SelectedBatchDetails" Text="لم تُحدد دفعة محلية." TextWrapping="Wrap" Margin="0,0,0,8"/>
+<TextBlock Text="حدد دفعة محلية من الجدول. هذه العملية تحجز أسماء فريدة داخل قاعدة البيانات فقط، ولا تنشئ حسابات على الراوتر أو كروت قابلة للاستخدام." TextWrapping="Wrap"/>
+<Grid Margin="0,8,0,4">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+ <StackPanel Grid.Column="0" Margin="0,0,6,0"><TextBlock Text="العدد (1–100)"/><TextBox x:Name="VoucherCountInput" Text="10" MaxLength="3" FlowDirection="LeftToRight" AutomationProperties.Name="عدد الأسماء"/></StackPanel>
+ <StackPanel Grid.Column="1"><TextBlock Text="طول الاسم (6–64)"/><TextBox x:Name="VoucherLengthInput" Text="8" MaxLength="2" FlowDirection="LeftToRight" AutomationProperties.Name="طول الاسم"/></StackPanel>
+</Grid>
+<TextBlock Text="نوع الرموز"/>
+<ComboBox x:Name="VoucherAlphabetInput" SelectedIndex="0" Margin="0,4,0,6"><ComboBoxItem Content="أرقام فقط" Tag="Digits"/><ComboBoxItem Content="أرقام وحروف كبيرة" Tag="UppercaseAlphanumeric"/><ComboBoxItem Content="أرقام وحروف كبيرة وصغيرة" Tag="MixedCaseAlphanumeric"/></ComboBox>
+<TextBlock Text="نمط تسجيل الدخول"/>
+<ComboBox x:Name="VoucherModeInput" SelectedIndex="0" Margin="0,4,0,6"><ComboBoxItem Content="اسم مستخدم فقط" Tag="UsernameOnly"/><ComboBoxItem Content="اسم وكلمة مرور متطابقان" Tag="Identical"/><ComboBoxItem Content="اسم وكلمة مرور مختلفان" Tag="Different"/></ComboBox>
+<StackPanel x:Name="VoucherProtectedFields" Visibility="Collapsed">
+ <TextBlock Text="يلزم اتصال API-SSL محفوظ؛ اكتب اسم البروفايل الفعلي المطلوب. لا يتم التحقق من وجوده على الراوتر هنا." TextWrapping="Wrap"/>
+ <TextBlock Text="البروفايل"/><TextBox x:Name="VoucherProfileInput" MaxLength="128" Margin="0,4,0,4"/>
+ <StackPanel x:Name="VoucherUm6Fields" Visibility="Collapsed"><TextBlock Text="عميل User Manager v6"/><TextBox x:Name="VoucherCustomerInput" MaxLength="128"/><TextBlock Text="مالك البروفايل"/><TextBox x:Name="VoucherOwnerInput" MaxLength="128"/></StackPanel>
+ <StackPanel x:Name="VoucherUm7Fields" Visibility="Collapsed"><TextBlock Text="مجموعة User Manager v7"/><TextBox x:Name="VoucherGroupInput" MaxLength="128"/></StackPanel>
+ <StackPanel x:Name="VoucherDifferentFields" Visibility="Collapsed">
+  <TextBlock Text="طول كلمة المرور (6–64)"/><TextBox x:Name="VoucherPasswordLengthInput" Text="12" MaxLength="2" FlowDirection="LeftToRight"/>
+  <TextBlock Text="نوع رموز كلمة المرور"/><ComboBox x:Name="VoucherPasswordAlphabetInput" SelectedIndex="1"><ComboBoxItem Content="أرقام فقط" Tag="Digits"/><ComboBoxItem Content="أرقام وحروف كبيرة" Tag="UppercaseAlphanumeric"/><ComboBoxItem Content="أرقام وحروف كبيرة وصغيرة" Tag="MixedCaseAlphanumeric"/></ComboBox>
+ </StackPanel>
+</StackPanel>
+<Button x:Name="PrepareVoucherNamesButton" Content="تجهيز الدفعة محلياً" Click="PrepareVoucherNames_Click" IsEnabled="False" Style="{DynamicResource PrimaryActionButtonStyle}"/>
+<TextBlock x:Name="VoucherPreparationStatus" Text="لم تُجهز أسماء بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/><WrapPanel><Button Content="اختيار باقة لإنشاء دفعة فارغة" Click="OpenPlans_Click"/><Button Content="استئناف" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="أرشفة" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border></StackPanel></TabItem>
+      <TabItem x:Name="ModuleSessions" Header="الجلسات والمتصلون">
+       <StackPanel Margin="12">
+        <TextBlock Text="الجلسات والمتصلون" FontSize="24" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="قراءة مستقلة لعدد الجلسات النشطة الظاهرة في الراوتر المحدد. لا تمثل عدداً فريداً للمشتركين ولا مراقبة مستمرة." TextWrapping="Wrap"/>
+        <ComboBox x:Name="SessionTargetInput" ItemsSource="{Binding ItemsSource, ElementName=SavedRouterInput}" SelectedItem="{Binding SelectedItem, ElementName=SavedRouterInput, Mode=TwoWay}" DisplayMemberPath="DisplayName" AutomationProperties.Name="راوتر قراءة الجلسات" Margin="0,8,0,4"/>
+        <UniformGrid Columns="2" Margin="0,6,0,8">
+         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="3">
+          <StackPanel><TextBlock Text="Hotspot" FontSize="18" FontWeight="Bold"/>
+           <TextBlock x:Name="HotspotSessionCountText" Text="Hotspot: —" FontSize="22" FontWeight="Bold" TextWrapping="Wrap"/>
+           <TextBlock x:Name="HotspotSessionStatus" Text="لم تُقرأ الجلسات بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+           <Button x:Name="HotspotSessionReadButton" Content="تحديث جلسات Hotspot" Tag="hotspot" Click="SessionCountRead_Click" IsEnabled="False"/>
+          </StackPanel>
+         </Border>
+         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="3">
+          <StackPanel><TextBlock Text="PPPoE" FontSize="18" FontWeight="Bold"/>
+           <TextBlock x:Name="PppoeSessionCountText" Text="PPPoE: —" FontSize="22" FontWeight="Bold" TextWrapping="Wrap"/>
+           <TextBlock x:Name="PppoeSessionStatus" Text="لم تُقرأ الجلسات بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+           <Button x:Name="PppoeSessionReadButton" Content="تحديث جلسات PPPoE" Tag="pppoe" Click="SessionCountRead_Click" IsEnabled="False"/>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+        <TextBlock Text="User Manager v6 / v7: لا تتوفر قراءة عدد الجلسات المؤهلة في هذا المسار. لا يتم استنتاجها من عدد الحسابات." TextWrapping="Wrap"/>
+        <WrapPanel><Button Content="بحث" IsEnabled="False"/><Button Content="وقت الجلسة" IsEnabled="False"/><Button Content="استهلاك البيانات" IsEnabled="False"/><Button Content="قطع جلسة" IsEnabled="False"/></WrapPanel>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="ModulePrint" Header="التصميم والطباعة">
+       <StackPanel Margin="12">
+        <TextBlock Text="التصميم والطباعة" FontSize="24" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="معاينة هندسية تجريبية للكروت والورق. لا تستخدم سجلات المشتركين أو الكروت الفعلية ولا ترسل أي أمر للطابعة." TextWrapping="Wrap"/>
+        <Grid x:Name="PrintReferenceGrid" FlowDirection="RightToLeft">
+         <Grid.ColumnDefinitions><ColumnDefinition x:Name="PrintToolsColumn" Width="*"/><ColumnDefinition x:Name="PrintPreviewColumn" Width="0"/></Grid.ColumnDefinitions>
+         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+         <StackPanel x:Name="PrintToolsPanel" Grid.Row="0" Grid.Column="0">
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,4,0,4">
+         <StackPanel>
+          <TextBlock Text="قوالب التصميم المحلية" FontWeight="Bold"/>
+          <ComboBox x:Name="PreviewTemplateSlotInput" SelectedIndex="0" AutomationProperties.Name="القالب المحلي" Margin="0,6,0,4">
+           <ComboBoxItem Content="القالب الافتراضي"/><ComboBoxItem Content="قالب 1"/><ComboBoxItem Content="قالب 2"/>
+           <ComboBoxItem Content="قالب 3"/><ComboBoxItem Content="قالب 4"/><ComboBoxItem Content="قالب 5"/>
+           <ComboBoxItem Content="قالب 6"/><ComboBoxItem Content="قالب 7"/><ComboBoxItem Content="قالب 8"/>
+          </ComboBox>
+          <TextBlock Text="اسم القالب المحدد (اختياري، حتى 64 حرفاً)" Margin="0,4,0,0"/>
+          <TextBox x:Name="PreviewTemplateLabelInput" MaxLength="64" IsEnabled="False" AutomationProperties.Name="اسم القالب المحدد"/>
+          <WrapPanel>
+           <Button x:Name="SavePreviewTemplateLabelButton" Content="حفظ الاسم" Click="SavePreviewTemplateLabel_Click" IsEnabled="False"/>
+           <Button x:Name="ReadPreviewTemplateLabelsButton" Content="تحميل أسماء القوالب" Click="ReadPreviewTemplateLabels_Click" IsEnabled="False"/>
+          </WrapPanel>
+          <TextBlock x:Name="PreviewTemplateLabelStatus" Text="الأسماء المحفوظة لم تُقرأ بعد. الاسم مستقل عن التصميم." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <WrapPanel><Button x:Name="SavePreviewPresetButton" Content="حفظ التصميم" Click="SavePreviewPreset_Click" IsEnabled="False"/><Button x:Name="LoadPreviewPresetButton" Content="استعادة التصميم المحفوظ" Click="LoadPreviewPreset_Click" IsEnabled="False"/></WrapPanel>
+          <TextBlock x:Name="PreviewPresetStatus" Text="لم يُقرأ القالب المحلي بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock Text="يحفظ البرنامج التصميم والخلفية في القالب المحدد فقط. اختيار قالب آخر لا يحمّله تلقائياً؛ استخدم زر الاستعادة. القالب الافتراضي يحتفظ بملف التصميم السابق. القوالب لا تحتوي بيانات الكروت." TextWrapping="Wrap"/>
+         </StackPanel>
+        </Border>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,8,0,4">
+         <StackPanel>
+          <TextBlock Text="الورق وتوزيع الكروت (mm)" FontSize="18" FontWeight="Bold"/>
+          <ComboBox x:Name="PreviewPaperInput" SelectedIndex="0" Margin="0,6,0,4" AutomationProperties.Name="مقاس الورق">
+           <ComboBoxItem Content="A4 — 210 × 297" Tag="A4"/>
+           <ComboBoxItem Content="A5 — 148 × 210" Tag="A5"/>
+           <ComboBoxItem Content="حراري 58 — مقطع تجريبي 120 mm" Tag="Thermal58"/>
+           <ComboBoxItem Content="حراري 80 — مقطع تجريبي 120 mm" Tag="Thermal80"/>
+           <ComboBoxItem Content="مقاس مخصص" Tag="Custom"/>
+          </ComboBox>
+          <UniformGrid x:Name="PreviewCustomPaperPanel" Columns="2" Visibility="Collapsed">
+           <StackPanel Margin="3"><TextBlock Text="عرض الورق (mm)"/><TextBox x:Name="PreviewCustomPaperWidthInput" Text="210" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="عرض الورق المخصص"/></StackPanel>
+           <StackPanel Margin="3"><TextBlock Text="ارتفاع الورق (mm)"/><TextBox x:Name="PreviewCustomPaperHeightInput" Text="297" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="ارتفاع الورق المخصص"/></StackPanel>
+          </UniformGrid>
+          <CheckBox x:Name="PreviewLandscapeInput" Content="اتجاه أفقي (ورق عادي أو مخصص)" Margin="0,4,0,4"/>
+          <UniformGrid Columns="2">
+           <StackPanel Margin="3"><TextBlock Text="عرض الكرت (mm)"/><TextBox x:Name="PreviewCardWidthInput" Text="48" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="عرض الكرت"/></StackPanel>
+           <StackPanel Margin="3"><TextBlock Text="ارتفاع الكرت (mm)"/><TextBox x:Name="PreviewCardHeightInput" Text="30" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="ارتفاع الكرت"/></StackPanel>
+           <StackPanel Margin="3"><TextBlock Text="الهامش (mm)"/><TextBox x:Name="PreviewMarginInput" Text="3" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="الهامش"/></StackPanel>
+           <StackPanel Margin="3"><TextBlock Text="التباعد (mm)"/><TextBox x:Name="PreviewGapInput" Text="3" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="التباعد"/></StackPanel>
+          </UniformGrid>
+          <TextBlock Text="نمط الكرت للمعاينة التجريبية" Margin="0,4,0,0"/>
+          <ComboBox x:Name="PreviewLoginModeInput" SelectedIndex="2" AutomationProperties.Name="نمط الكرت للمعاينة" Margin="0,4,0,4">
+           <ComboBoxItem Content="اسم مستخدم فقط" Tag="UsernameOnly"/>
+           <ComboBoxItem Content="اسم مستخدم وكلمة مرور متشابهان" Tag="Identical"/>
+           <ComboBoxItem Content="اسم مستخدم وكلمة مرور مختلفان" Tag="Different"/>
+          </ComboBox>
+          <TextBlock Text="تتغير الحقول الظاهرة فقط. لا يُحفظ نمط المعاينة ضمن القالب ولا يغيّر إعدادات إنشاء الكروت. تُحفظ أبعاد الحقول المخفية كما هي." TextWrapping="Wrap"/>
+          <Expander Header="مواضع وأبعاد الحقول التجريبية" Margin="0,4,0,4">
+           <StackPanel>
+            <TextBlock Text="المسافة بالملّيمتر من يمين الكرت وأعلاه. اترك الخانة فارغة للوضع التلقائي. تُحفظ المواضع والأبعاد مع قالب التصميم. العرض والارتفاع الفارغان يستخدمان الأبعاد التلقائية." TextWrapping="Wrap"/>
+            <UniformGrid Columns="2">
+             <StackPanel Margin="3"><TextBlock Text="مستخدم: من اليمين"/><TextBox x:Name="PreviewNameRightInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع المستخدم من اليمين"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مستخدم: من الأعلى"/><TextBox x:Name="PreviewNameTopInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع المستخدم من الأعلى"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مرور: من اليمين"/><TextBox x:Name="PreviewPasswordRightInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع المرور من اليمين"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مرور: من الأعلى"/><TextBox x:Name="PreviewPasswordTopInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع المرور من الأعلى"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مستخدم: العرض (mm)"/><TextBox x:Name="PreviewNameWidthInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="عرض حقل المستخدم"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مستخدم: الارتفاع (mm)"/><TextBox x:Name="PreviewNameHeightInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="ارتفاع حقل المستخدم"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مرور: العرض (mm)"/><TextBox x:Name="PreviewPasswordWidthInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="عرض حقل المرور"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="مرور: الارتفاع (mm)"/><TextBox x:Name="PreviewPasswordHeightInput" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="ارتفاع حقل المرور"/></StackPanel>
+            </UniformGrid>
+            <TextBlock Text="تحريك الحقل المحدد خطوة 1 mm دون تجاوز حدود الكرت" TextWrapping="Wrap"/>
+            <ComboBox x:Name="PreviewMoveFieldInput" SelectedIndex="0" AutomationProperties.Name="الحقل المراد تحريكه">
+             <ComboBoxItem Content="اسم المستخدم"/><ComboBoxItem Content="كلمة المرور"/>
+            </ComboBox>
+            <WrapPanel x:Name="PreviewFieldMovePanel">
+             <Button Content="يمين" Tag="Right" Click="NudgePreviewField_Click"/>
+             <Button Content="يسار" Tag="Left" Click="NudgePreviewField_Click"/>
+             <Button Content="أعلى" Tag="Up" Click="NudgePreviewField_Click"/>
+             <Button Content="أسفل" Tag="Down" Click="NudgePreviewField_Click"/>
+             <Button Content="إعادة الحقل المحدد" Click="ResetSelectedPreviewField_Click"/>
+             <Button Content="إعادة مواضع وأبعاد الحقول" Click="ResetPreviewFields_Click"/>
+            </WrapPanel>
+           </StackPanel>
+          </Expander>
+          <Expander Header="ألوان وخط المعاينة" Margin="0,4,0,4">
+           <StackPanel>
+            <TextBlock Text="تُحفظ خيارات المظهر مع قالب التصميم المحلي." TextWrapping="Wrap"/>
+            <UniformGrid Columns="2">
+             <StackPanel Margin="3"><TextBlock Text="ألوان الكرت"/><ComboBox x:Name="PreviewPaletteInput" SelectedIndex="0" AutomationProperties.Name="ألوان الكرت">
+              <ComboBoxItem Content="أبيض وأزرق داكن"/><ComboBoxItem Content="أزرق داكن وأبيض"/><ComboBoxItem Content="عاجي وأسود"/>
+             </ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="حجم خط الحقول"/><ComboBox x:Name="PreviewFontSizeInput" SelectedIndex="1" AutomationProperties.Name="حجم خط الحقول">
+              <ComboBoxItem Content="8"/><ComboBoxItem Content="10"/><ComboBoxItem Content="12"/>
+             </ComboBox></StackPanel>
+            </UniformGrid>
+            <CheckBox x:Name="PreviewBoldInput" Content="خط عريض" Margin="3"/>
+            <TextBlock Text="مظهر الحقول المستقل — الخيار المشترك يتبع الإعداد أعلاه" TextWrapping="Wrap" Margin="3,6,3,2"/>
+            <UniformGrid Columns="2">
+             <StackPanel Margin="3"><TextBlock Text="المستخدم: حجم الخط"/><ComboBox x:Name="PreviewNameFontInput" SelectedIndex="0" AutomationProperties.Name="حجم خط المستخدم"><ComboBoxItem Content="مشترك"/><ComboBoxItem Content="8"/><ComboBoxItem Content="10"/><ComboBoxItem Content="12"/><ComboBoxItem Content="14"/><ComboBoxItem Content="16"/></ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="المستخدم: سماكة الخط"/><ComboBox x:Name="PreviewNameWeightInput" SelectedIndex="0" AutomationProperties.Name="سماكة خط المستخدم"><ComboBoxItem Content="مشترك"/><ComboBoxItem Content="عادي"/><ComboBoxItem Content="عريض"/></ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="المستخدم: المحاذاة"/><ComboBox x:Name="PreviewNameAlignInput" SelectedIndex="0" AutomationProperties.Name="محاذاة المستخدم"><ComboBoxItem Content="افتراضي"/><ComboBoxItem Content="يسار"/><ComboBoxItem Content="وسط"/><ComboBoxItem Content="يمين"/></ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="المرور: حجم الخط"/><ComboBox x:Name="PreviewPasswordFontInput" SelectedIndex="0" AutomationProperties.Name="حجم خط المرور"><ComboBoxItem Content="مشترك"/><ComboBoxItem Content="8"/><ComboBoxItem Content="10"/><ComboBoxItem Content="12"/><ComboBoxItem Content="14"/><ComboBoxItem Content="16"/></ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="المرور: سماكة الخط"/><ComboBox x:Name="PreviewPasswordWeightInput" SelectedIndex="0" AutomationProperties.Name="سماكة خط المرور"><ComboBoxItem Content="مشترك"/><ComboBoxItem Content="عادي"/><ComboBoxItem Content="عريض"/></ComboBox></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="المرور: المحاذاة"/><ComboBox x:Name="PreviewPasswordAlignInput" SelectedIndex="0" AutomationProperties.Name="محاذاة المرور"><ComboBoxItem Content="افتراضي"/><ComboBoxItem Content="يسار"/><ComboBoxItem Content="وسط"/><ComboBoxItem Content="يمين"/></ComboBox></StackPanel>
+            </UniformGrid>
+            <WrapPanel>
+             <Button x:Name="ResetNameAppearanceButton" Content="إعادة مظهر المستخدم" Tag="Name" Click="ResetFieldAppearance_Click"/>
+             <Button x:Name="ResetPasswordAppearanceButton" Content="إعادة مظهر المرور" Tag="Password" Click="ResetFieldAppearance_Click"/>
+             <Button x:Name="ResetFieldAppearanceButton" Content="إعادة مظهر الحقول للمشترك" Tag="All" Click="ResetFieldAppearance_Click"/>
+            </WrapPanel>
+           </StackPanel>
+          </Expander>
+          <Expander Header="مساحة QR في التصميم (معاينة فقط)" Margin="0,4,0,4">
+           <StackPanel>
+            <CheckBox x:Name="PreviewQrEnabledInput" Content="إظهار مساحة QR التجريبية" Margin="3"/>
+            <UniformGrid x:Name="PreviewQrGeometryPanel" Columns="3" IsEnabled="False">
+             <StackPanel Margin="3"><TextBlock Text="من اليمين (mm)"/><TextBox x:Name="PreviewQrRightInput" Text="1" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع QR من اليمين"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="من الأعلى (mm)"/><TextBox x:Name="PreviewQrTopInput" Text="1" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="موضع QR من الأعلى"/></StackPanel>
+             <StackPanel Margin="3"><TextBlock Text="الضلع (mm)"/><TextBox x:Name="PreviewQrSizeInput" Text="10" MaxLength="7" FlowDirection="LeftToRight" AutomationProperties.Name="حجم مساحة QR"/></StackPanel>
+            </UniformGrid>
+            <TextBlock Text="مربع توضيحي غير قابل للمسح. لا يحتوي رابطاً أو بيانات دخول. يُحفظ الموضع والحجم فقط عند حفظ التصميم." TextWrapping="Wrap"/>
+           </StackPanel>
+          </Expander>
+          <Expander Header="صورة خلفية الكرت" Margin="0,4,0,4">
+           <StackPanel>
+            <TextBlock Text="اختر PNG محلية حتى 4 MiB و2048 × 2048 بكسل. تُعرض دون تمديد، وتُحفظ نسخة من وحدات البكسل عند حفظ التصميم دون مسار الصورة الأصلية." TextWrapping="Wrap"/>
+            <WrapPanel><Button x:Name="ChoosePreviewArtworkButton" Content="اختيار صورة الخلفية" Click="ChoosePreviewArtwork_Click"/><Button x:Name="ClearPreviewArtworkButton" Content="إزالة الخلفية" Click="ClearPreviewArtwork_Click" IsEnabled="False"/></WrapPanel>
+            <TextBlock x:Name="PreviewArtworkStatus" Text="لا توجد صورة خلفية." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+           </StackPanel>
+          </Expander>
+          <WrapPanel><Button x:Name="PreviewPaperButton" Content="معاينة التوزيع" Click="PreviewPaper_Click" Style="{DynamicResource PrimaryActionButtonStyle}"/><Button x:Name="ResetPaperPreviewButton" Content="استعادة المقاسات الافتراضية" Click="ResetPaperPreview_Click"/></WrapPanel>
+          <TextBlock x:Name="PaperPreviewStatus" Text="لم تُحسب المعاينة بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+         </StackPanel>
+        </Border>
+         </StackPanel>
+         <StackPanel x:Name="PrintPreviewPanel" Grid.Row="1" Grid.Column="0">
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,4,0,4">
+         <StackPanel>
+          <TextBlock Text="معاينة مكبّرة للكرت — اسحب الحقل بالفأرة" FontWeight="Bold" FontSize="16"/>
+          <TextBlock Text="حرّك الحقل الظاهر داخل حدود الكرت ثم أفلت زر الفأرة لتثبيت الموضع في المسودة. لا يُحفظ القالب تلقائياً." TextWrapping="Wrap"/>
+          <Viewbox Stretch="Uniform" MaxHeight="250" MaxWidth="480" HorizontalAlignment="Center" Margin="0,8,0,4">
+           <Border x:Name="CardDetailHost" Background="White" ClipToBounds="True" FlowDirection="LeftToRight"/>
+          </Viewbox>
+          <TextBlock x:Name="CardDetailStatus" Text="لم تُحسب معاينة الكرت." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <Separator Margin="0,8"/>
+          <TextBlock Text="معاينة الصفحة — نموذج غير صالح للاستخدام" FontWeight="Bold" FontSize="16"/>
+          <UniformGrid Columns="3" Margin="0,6,0,4">
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="2"><StackPanel><TextBlock Text="أعمدة" TextAlignment="Center"/><TextBlock x:Name="PreviewColumnsMetric" Text="—" FontSize="20" FontWeight="Bold" TextAlignment="Center" FlowDirection="LeftToRight"/></StackPanel></Border>
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="2"><StackPanel><TextBlock Text="صفوف" TextAlignment="Center"/><TextBlock x:Name="PreviewRowsMetric" Text="—" FontSize="20" FontWeight="Bold" TextAlignment="Center" FlowDirection="LeftToRight"/></StackPanel></Border>
+           <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="2"><StackPanel><TextBlock Text="لكل صفحة" TextAlignment="Center" TextWrapping="Wrap"/><TextBlock x:Name="PreviewCapacityMetric" Text="—" FontSize="20" FontWeight="Bold" TextAlignment="Center" FlowDirection="LeftToRight"/></StackPanel></Border>
+          </UniformGrid>
+          <TextBlock x:Name="PreviewPaperSizeMetric" Text="—" HorizontalAlignment="Center" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+          <TextBlock Text="توزيع دفعة افتراضية (1–10000 كرت). اترك العدد فارغاً لمعاينة صفحة ممتلئة. لا تُقرأ كروت فعلية." TextWrapping="Wrap" Margin="0,6,0,4"/>
+          <UniformGrid Columns="2">
+           <StackPanel Margin="3"><TextBlock Text="عدد الكروت التجريبي"/><TextBox x:Name="PreviewSampleCountInput" MaxLength="5" FlowDirection="LeftToRight" AutomationProperties.Name="عدد الكروت التجريبي"/></StackPanel>
+           <StackPanel Margin="3"><TextBlock Text="رقم الصفحة"/><TextBox x:Name="PreviewPageNumberInput" Text="1" MaxLength="5" FlowDirection="LeftToRight" AutomationProperties.Name="رقم الصفحة التجريبية"/></StackPanel>
+          </UniformGrid>
+          <WrapPanel>
+           <Button x:Name="PreviewRequestedPageButton" Content="عرض الصفحة" Click="PreviewPaper_Click"/>
+           <Button x:Name="PreviewPreviousPageButton" Content="السابقة" Click="PreviewAdjacentPage_Click" Tag="Previous" IsEnabled="False"/>
+           <Button x:Name="PreviewNextPageButton" Content="التالية" Click="PreviewAdjacentPage_Click" Tag="Next" IsEnabled="False"/>
+          </WrapPanel>
+          <TextBlock x:Name="PreviewPageRangeStatus" Text="—" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <Viewbox Stretch="Uniform" MaxHeight="420" MaxWidth="600" HorizontalAlignment="Center" Margin="0,8,0,4">
+           <Canvas x:Name="PaperPreviewCanvas" Background="White" FlowDirection="LeftToRight" Width="210" Height="297" ClipToBounds="True"/>
+          </Viewbox>
+          <TextBlock Text="المقاسات اسمية؛ مساحة الطباعة الفعلية تعتمد على الطابعة وتعريفها. طول المقطع الحراري 120 mm للمعاينة فقط." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+         </StackPanel>
+        </Border>
+         </StackPanel>
+        </Grid>
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,4,0,4">
+         <StackPanel>
+          <TextBlock Text="التصميم والإخراج — قيد التطوير" FontWeight="Bold" Margin="0,8,0,0"/>
+          <WrapPanel>
+           <Button Content="خطوط مخصصة" IsEnabled="False"/><Button Content="QR" IsEnabled="False"/>
+           <Button x:Name="ActualPrintButton" Content="طباعة" IsEnabled="False"/><Button x:Name="PrintPdfButton" Content="PDF" IsEnabled="False"/><Button Content="Excel" IsEnabled="False"/><Button Content="CSV" IsEnabled="False"/>
+          </WrapPanel>
+          <TextBlock Text="تتطلب الطباعة والتصدير كروتاً مؤكدة وتأهيلاً منفصلاً. هذه المعاينة لا تُثبت ذلك." TextWrapping="Wrap"/>
+         </StackPanel>
+        </Border>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="ModuleSales" Header="المبيعات والمحاسبة">
+       <StackPanel Margin="12">
+        <DockPanel Margin="0,0,0,10">
+         <Border DockPanel.Dock="Left" Style="{DynamicResource StatusPillInfoStyle}">
+          <TextBlock Text="UI-12 • قاعدة بيانات SchemaV43 محصّنة" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentInfoBrush}"/>
+         </Border>
+         <StackPanel>
+          <TextBlock Text="المبيعات والمحاسبة" Style="{DynamicResource PageTitleStyle}"/>
+          <TextBlock Text="نقطة البيع، الموزعون، الصندوق النقدي، وسجل القيود المالية غير القابل للتعديل." Style="{DynamicResource PageSubtitleStyle}" Margin="0,2,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <UniformGrid Columns="4" Margin="-4,0,-4,8">
+         <Border Style="{DynamicResource KpiCardPrimaryStyle}"><StackPanel><TextBlock Text="إجمالي المبيعات" Style="{DynamicResource MetricLabelStyle}"/><TextBlock Text="—" Style="{DynamicResource MetricValueStyle}"/><TextBlock Text="تتطلب ربط الجلسة" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/></StackPanel></Border>
+         <Border Style="{DynamicResource KpiCardSuccessStyle}"><StackPanel><TextBlock Text="رصيد الصندوق الصافي" Style="{DynamicResource MetricLabelStyle}"/><TextBlock Text="—" Style="{DynamicResource MetricValueStyle}"/><TextBlock Text="YER" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/></StackPanel></Border>
+         <Border Style="{DynamicResource KpiCardWarningStyle}"><StackPanel><TextBlock Text="مستحقات الموزعين" Style="{DynamicResource MetricLabelStyle}"/><TextBlock Text="—" Style="{DynamicResource MetricValueStyle}"/><TextBlock Text="ذمم نشطة" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/></StackPanel></Border>
+         <Border Style="{DynamicResource KpiCardDangerStyle}"><StackPanel><TextBlock Text="المرتجعات والمصروفات" Style="{DynamicResource MetricLabelStyle}"/><TextBlock Text="—" Style="{DynamicResource MetricValueStyle}"/><TextBlock Text="قيود عكسية موثقة" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/></StackPanel></Border>
+        </UniformGrid>
+        <UniformGrid Columns="2">
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="0,0,6,10">
+          <StackPanel>
+           <TextBlock Text="المبيعات ونقاط البيع" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button Content="بيع كروت" IsEnabled="False" ToolTip="المحرك محصّن في CommercialAccountingStore — بانتظار ربط شاشة المشغل النشط" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="فاتورة" IsEnabled="False" ToolTip="يتطلب استكمال ربط شاشة المبيعات" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="الموزعون" IsEnabled="False" ToolTip="يتطلب استكمال ربط شاشة الموزعين" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="مرتجع" IsEnabled="False" ToolTip="يتطلب استكمال ربط شاشة المرتجعات" ToolTipService.ShowOnDisabled="True"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="6,0,0,10">
+          <StackPanel>
+           <TextBlock Text="الحسابات والصندوق" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button Content="الإيرادات" IsEnabled="False" ToolTip="يتطلب استكمال ربط كشف الإيرادات" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="المصروفات" IsEnabled="False" ToolTip="يتطلب استكمال ربط شاشة المصروفات" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="كشف الحساب" IsEnabled="False" ToolTip="يتطلب استكمال ربط كشف الحساب" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="إغلاق الفترة" IsEnabled="False" ToolTip="يتطلب استكمال ربط إغلاق الفترة" ToolTipService.ShowOnDisabled="True"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+        <Border Style="{DynamicResource ContextBarStyle}">
+         <TextBlock Text="لا توجد بيانات مالية معتمدة معروضة في هذه الجلسة بعد. يُمنع بيع أي كرت غير مؤكد على الراوتر أو تعديل القيود المالية مباشرة." Style="{DynamicResource PageSubtitleStyle}"/>
+        </Border>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="ModuleReports" Header="التقارير">
+       <StackPanel Margin="12">
+        <DockPanel Margin="0,0,0,10">
+         <Border DockPanel.Dock="Left" Style="{DynamicResource StatusPillNeutralStyle}">
+          <TextBlock Text="UI-13 • تقارير فنية ومالية" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource MutedInkBrush}"/>
+         </Border>
+         <StackPanel>
+          <TextBlock Text="التقارير" Style="{DynamicResource PageTitleStyle}"/>
+          <TextBlock Text="استخراج التقارير الفنية والمالية وكشوفات الموزعين والدفعات وفق النطاق المحدد." Style="{DynamicResource PageSubtitleStyle}" Margin="0,2,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <UniformGrid Columns="2">
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="0,0,6,10">
+          <StackPanel>
+           <TextBlock Text="التقارير الفنية" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button Content="المستخدمون" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="الباقات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+            <Button x:Name="TechnicalReportButton" Content="الكروت" Click="TechnicalReport_Click" IsEnabled="False" ToolTip="تقرير الحجوزات وأدلة الإنشاء المحفوظة محلياً، وليس فحصاً مباشراً للراوتر"/>
+            <Button Content="الجلسات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="الأداء" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="6,0,0,10">
+          <StackPanel>
+           <TextBlock Text="التقارير المالية" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button x:Name="FinancialReportButton" Content="المبيعات (آخر 30 يوماً)" IsEnabled="False" Click="FinancialReport_Click"/>
+            <Button Content="الموزعون" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="الإيرادات والمصروفات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="تصدير" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+        <Border Style="{DynamicResource ContextBarStyle}">
+         <StackPanel><TextBlock x:Name="TechnicalReportText" Text="لم يُقرأ التقرير المحلي. التقارير المالية تتطلب ربط جلسة مشغّل مؤهلة." TextWrapping="Wrap" Style="{DynamicResource PageSubtitleStyle}"/><TextBlock x:Name="FinancialReportText" Text="التقرير المالي يتطلب مشغّلاً مخوّلاً." TextWrapping="Wrap" Margin="0,6,0,0" Style="{DynamicResource PageSubtitleStyle}"/></StackPanel>
+        </Border>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="ModuleMonitoring" Header="مراقبة الشبكات"><StackPanel Margin="12"><TextBlock Text="مراقبة الشبكات" TextWrapping="Wrap" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,6,0,6"><StackPanel><TextBlock Text="الاتصال والأجهزة" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,8"/><Button Content="إدارة الاتصالات المحفوظة" Click="WorkspaceSaved_Click"/><WrapPanel><Button Content="حركة البيانات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="اكتشاف الأجهزة" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="خريطة الشبكة" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/><Button Content="التنبيهات" IsEnabled="False" ToolTip="يتطلب استكمال الوظيفة واختبارها" ToolTipService.ShowOnDisabled="True"/></WrapPanel></StackPanel></Border><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,6,0,8">
+<StackPanel>
+<TextBlock Text="قياس أداء الراوتر عند الطلب" FontWeight="Bold" FontSize="18"/>
+<ComboBox x:Name="ResourceTargetInput" ItemsSource="{Binding ItemsSource, ElementName=SavedRouterInput}" SelectedItem="{Binding SelectedItem, ElementName=SavedRouterInput, Mode=TwoWay}" DisplayMemberPath="DisplayName" AutomationProperties.Name="راوتر المراقبة API-SSL" Margin="0,6,0,4"/>
+<Button x:Name="ResourceReadButton" Content="تحديث أداء الراوتر" Click="ResourceRead_Click" IsEnabled="False" HorizontalAlignment="Right"/>
+<TextBlock x:Name="ResourceCpuText" Text="المعالج: غير مقاس" FontWeight="Bold" FontSize="18" TextWrapping="Wrap"/>
+<ProgressBar x:Name="ResourceCpuBar" Minimum="0" Maximum="100" Value="0" Height="12" Visibility="Collapsed" Margin="0,4,0,8"/>
+<TextBlock x:Name="ResourceMemoryText" Text="الذاكرة: غير مقاسة" FontWeight="Bold" FontSize="16" TextWrapping="Wrap"/>
+<ProgressBar x:Name="ResourceMemoryBar" Minimum="0" Maximum="100" Value="0" Height="12" Visibility="Collapsed" Margin="0,4,0,8"/>
+<TextBlock x:Name="ResourceUptimeText" Text="مدة التشغيل: غير مقاسة" FontWeight="Bold" TextWrapping="Wrap"/>
+<TextBlock x:Name="ResourceStatusText" Text="لم يُقرأ أداء الراوتر بعد." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+<TextBlock Text="قراءة لحظية عند الطلب وليست مراقبة مستمرة. لا يتم الاتصال عند تغيير الاختيار. تظهر مدة التشغيل كما أرسلها الراوتر." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+</StackPanel></Border></StackPanel></TabItem>
+      <TabItem x:Name="ModuleSettings" Header="الإعدادات">
+       <StackPanel Margin="12">
+        <DockPanel Margin="0,0,0,10">
+         <Border DockPanel.Dock="Left" Style="{DynamicResource StatusPillSuccessStyle}">
+          <TextBlock Text="UI-15 • تشغيل محلي Local-First" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentSuccessBrush}"/>
+         </Border>
+         <StackPanel>
+          <TextBlock Text="الإعدادات" Style="{DynamicResource PageTitleStyle}"/>
+          <TextBlock Text="إدارة الاتصالات، النسخ الاحتياطي المشفر، صلاحيات المشغلين، والمظهر النهاري والليلي." Style="{DynamicResource PageSubtitleStyle}" Margin="0,2,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <UniformGrid Columns="2">
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="0,0,6,10">
+          <StackPanel>
+           <TextBlock Text="الاتصالات والتشخيص والمظهر" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button Content="فتح الاتصالات المحفوظة" Click="WorkspaceSaved_Click"/>
+            <Button Content="فتح أدوات التشخيص" Click="WorkspaceService_Click"/>
+            <Button x:Name="SettingsThemeToggleButton" Content="تبديل المظهر (نهاري / ليلي)" Click="ThemeToggle_Click" Style="{DynamicResource PrimaryActionButtonStyle}"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+         <Border Style="{DynamicResource SectionCardStyle}" Margin="6,0,0,10">
+          <StackPanel>
+           <TextBlock Text="إدارة البرنامج والأمان" Style="{DynamicResource SectionHeadingStyle}" Margin="0,0,0,8"/>
+           <WrapPanel>
+            <Button Content="النسخ الاحتياطي" IsEnabled="False" ToolTip="محرك النسخ الاحتياطي جاهز في DatabaseBackup — بانتظار ربط واجهة الاختيار" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="الاستعادة" IsEnabled="False" ToolTip="يتطلب استكمال ربط شاشة الاستعادة الآمنة" ToolTipService.ShowOnDisabled="True"/>
+            <Button x:Name="OperatorLoginButton" Content="المستخدمون — تسجيل الدخول" IsEnabled="False" Click="OperatorLogin_Click"/>
+            <Button Content="الصلاحيات" IsEnabled="False" ToolTip="سياسة RBAC جاهزة في RoleAccessPolicy — بانتظار ربط الواجهة" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="سجل التدقيق" IsEnabled="False" ToolTip="سجل التدقيق محمي بقيود SQLite — بانتظار ربط شاشة العرض" ToolTipService.ShowOnDisabled="True"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
+        </UniformGrid>
+        <Border Style="{DynamicResource ContextBarStyle}">
+         <TextBlock x:Name="OperatorSessionText" Text="لم يسجل مشغّل محلي الدخول. إدارة الصلاحيات الكاملة والنسخ والاستعادة قيد التأهيل." TextWrapping="Wrap" Style="{DynamicResource PageSubtitleStyle}"/>
+        </Border>
+       </StackPanel>
+      </TabItem>
+      <TabItem x:Name="WorkspaceDiagnosticsTab" Header="التشخيص">
+       <StackPanel Margin="12">
+        <TextBlock Text="تفاصيل آخر فحص مكتمل" FontWeight="Bold" FontSize="16"/>
+        <TextBlock x:Name="WorkspaceTransportText" Margin="0,6,0,4" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Text, ElementName=DiagnosticMetricsText}" Margin="0,4,0,4" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Text, ElementName=BuildIdentityText}" FontSize="11" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+        <TextBlock Text="هذه نتائج فحص سابق، وليست مراقبة مباشرة للشبكة." Margin="0,8,0,4" Foreground="{DynamicResource MutedInkBrush}" TextWrapping="Wrap"/>
+        <Button x:Name="WorkspaceServiceButton" Content="فتح أدوات قراءة الخدمات والحزم" Click="WorkspaceService_Click" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+    <Expander x:Name="SavedExpander" Header="أدوات الاتصالات المحفوظة" IsExpanded="False" Margin="0,8,0,0" Background="{DynamicResource SurfaceBrush}">
+     <StackPanel x:Name="SavedPanel" IsEnabled="False" Margin="12,8">
+      <TextBlock Text="API-SSL — فحص الاتصالات المشفرة" FontWeight="Bold"/>
+      <ComboBox x:Name="SavedRouterInput" MinHeight="32" Margin="0,4,0,8" DisplayMemberPath="DisplayName"
+                SelectionChanged="SavedRouter_SelectionChanged" AutomationProperties.Name="الراوتر المحفوظ"/>
+      <TextBlock x:Name="SavedListStatus" Text="لا توجد قائمة محملة." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+      <CheckBox x:Name="SavedConsent" Margin="0,8,0,8">
+       <TextBlock Text="أؤكد صلاحية فحص الراوتر المعزول للقراءة فقط." TextWrapping="Wrap"/>
+      </CheckBox>
+      <WrapPanel>
+       <Button x:Name="SavedCheckButton" Content="فحص الاتصال المحفوظ" IsEnabled="False" Click="SavedCheck_Click"/>
+       <Button x:Name="RefreshButton" Content="تحديث القائمة" Click="Refresh_Click"/>
+      </WrapPanel>
+      <Expander x:Name="ServiceExpander" Header="تشخيص الخدمات والحزم" IsExpanded="False" Margin="0,6,0,0">
+       <StackPanel Margin="6">
+        <Button x:Name="InventoryButton" Content="قراءة الحزم" IsEnabled="False" Click="Inventory_Click" HorizontalAlignment="Right"/>
+        <TextBlock Text="اختيار الخدمة (قراءة العدد فقط)" Margin="0,6,0,4"/>
+        <ComboBox x:Name="ServiceInput" SelectedIndex="0" MinHeight="30" Margin="0,0,0,6" AutomationProperties.Name="الخدمة المراد فحصها">
+         <ComboBoxItem Content="Hotspot"/><ComboBoxItem Content="User Manager v6"/>
+         <ComboBoxItem Content="User Manager v7"/><ComboBoxItem Content="PPPoE"/>
+        </ComboBox>
+        <Button x:Name="ServiceButton" Content="فحص قراءة الخدمة" IsEnabled="False" Click="Service_Click" HorizontalAlignment="Right"/>
+       </StackPanel>
+      </Expander>
+      <TextBlock Text="API العادي — محفوظات محلية وفحص الإصدار" Margin="0,10,0,3" FontWeight="Bold"/>
+      <TextBlock x:Name="OrdinarySavedStatus" Text="لا توجد قائمة محملة." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+      <ComboBox x:Name="OrdinarySavedList" DisplayMemberPath="DisplayName" AutomationProperties.Name="راوتر API العادي المحفوظ"/>
+      <Button x:Name="OrdinarySavedCheckButton" Content="فحص إصدار الراوتر عبر API العادي"
+              IsEnabled="False" Click="OrdinarySavedCheck_Click" HorizontalAlignment="Right"/>
+      <TextBlock Text="API العادي غير مشفر. الفحص للقراءة فقط وعلى راوتر مختبري معزول." TextWrapping="Wrap"/>
+      <TextBlock Text="الحفظ لا يعني وجود اتصال نشط؛ يتم الفحص عند الطلب فقط." TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Expander>
+       </StackPanel>
+      </TabItem>
+     </TabControl>
+     <Button x:Name="ReturnLoginButton" Content="العودة إلى تسجيل الدخول" Click="ReturnLogin_Click" HorizontalAlignment="Right" Margin="0,16,0,0"/>
+    </StackPanel>
+   </StackPanel>
+  </ScrollViewer>
+  <Border x:Name="ActionFooter" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="14,10" CornerRadius="0,0,10,10">
+   <StackPanel>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Button x:Name="CheckButton" Grid.Column="0" Content="اتصال" Style="{DynamicResource PrimaryActionButtonStyle}" Padding="20,8" MinHeight="40" IsDefault="True" Click="Check_Click"/>
+     <Button x:Name="CancelButton" Grid.Column="1" Content="إلغاء" IsEnabled="False" Click="Cancel_Click"/>
+     <Button x:Name="CloseButton" Grid.Column="2" Content="إغلاق" Click="Close_Click"/>
+    </Grid>
+
+    <ScrollViewer MaxHeight="104" VerticalScrollBarVisibility="Auto">
+     <TextBlock x:Name="ResultText" Text="أدخل بيانات الراوتر ثم اضغط اتصال." Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource InkBrush}" AutomationProperties.LiveSetting="Polite"/>
+    </ScrollViewer>
+    <Expander x:Name="DiagnosticsExpander" Header="تفاصيل التشخيص والإصدار" IsExpanded="False" Margin="0,5,0,0">
+     <ScrollViewer MaxHeight="86" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="6">
+       <TextBlock x:Name="DiagnosticMetricsText" TextWrapping="Wrap" Foreground="{DynamicResource MutedInkBrush}"/>
+       <TextBlock x:Name="BuildIdentityText" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="11" AutomationProperties.Name="هوية بناء البرنامج وبيئة التشغيل"/>
+      </StackPanel>
+     </ScrollViewer>
+    </Expander>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>

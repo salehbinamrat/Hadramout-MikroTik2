@@ -1,0 +1,15 @@
+# Local source hardening — 2026-12-13
+
+Input: Hadramout-MikroTik-Complete-Updated.zip. Scope: source archive only, no GitHub merge or physical router actions. No dependencies, production UI, workflow definitions, SDK version, or field qualification gates changed.
+
+## Changes
+- P08/P49: repair v42 -> v43 upgrade for preview databases containing the known out-of-band operator, distributor and empty accounting tables. Preserve IDs, password salts/hashes and distributor records within the existing immediate transaction; enforce v43 constraints. If the legacy financial tables contain rows, refuse the upgrade atomically: old rows lack a verified operator ID and guaranteed voucher foreign key, and must undergo supervised reconciliation. Unknown column layouts also fail closed. No schema-version bump; this corrects the migration path before approval, not the schema of already upgraded v43 databases.
+- P23/P24: revalidate actual relational router/backend/plan scope during resume, transition and reconciliation, not just the immutable run header. Load header and chunks in one read transaction. Returned snapshot is not an authorization or a live router observation; mutation still checks scope separately.
+- P35: count Dispatched (2) and Uncertain (4), not FailedBeforeDispatch (5), as requiring reconciliation. Count only runs with nonterminal chunks as active.
+- P31: reject undefined payment methods before persistence. Narrow duplicate-sale error translation to SQLite UNIQUE violations instead of masking all integrity failures.
+
+## Evidence and limitations
+- Executed SQLite SQL-level verification with Python: extracted the 43 SQL schema definitions, original preview table DDL, new migration DDL and report/scope queries. Seven scenarios passed: clean v42 upgrade, legacy empty-finance upgrade preserving operator hash/distributor ID, legacy sales rollback, legacy ledger rollback, invalid legacy operator rollback, report status counts and changed backend scope lookup. This is not execution of the C# migration method or a substitute for xUnit.
+- Added xUnit regression cases for preview upgrade preservation, both financial-history rollback scenarios, malformed credential rollback, stale live scope and report status counts; extended the sales test for invalid payment method. All C# tests NOT RUN: .NET 11 SDK is unavailable in this environment. Windows Core and Windows Release NOT RUN, all four packages NOT BUILT, physical router qualification NOT RUN.
+- Existing creation evidence can represent disabled or historical accounts; sale/print eligibility requires a trusted current activation/usage verification integration before enabling operational use. Existing UI integration, authenticated operator session enforcement, real chunk dispatch, printer qualification and field gates remain open. No safety gates bypassed.
+- Require exact-head Windows Core and Windows Release success (tests before four packages), SHA256SUMS and applicable field qualification before merge/release. Do not deploy this local source archive to production or mark any roadmap phase completed based on these checks alone.

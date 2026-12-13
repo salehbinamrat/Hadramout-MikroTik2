@@ -1,0 +1,7 @@
+# B01 — Windows Release shell smoke correction
+
+Prior head `ec259d35e546190fbe4fec5a364fd04344445920`: Windows Core 49099195512 and Release 49099195514 each passed 2,885 xUnit tests, zero failed/skipped. Release then failed the mandatory probe-x86/x86/shell (exit 1); no packages uploaded. The source inspection establishes a deterministic inconsistency: VerifyGlossyTheme expects the old disabled colors #E5EAF2/#596C87, while the approved v1.1 GlossyBlue resource dictionary and disabled Button trigger use #E9EEF5/#6A7C94. The generic FAIL shell receipt does not establish which predicate ran first; no assertion that this is the only cause.
+
+Align the smoke's explicit disabled palette with existing v1.1 and check both resource values and actual disabled control brushes. Keep all shell assertions and all 56 required smoke stages; add failure-only group/line markers to the synthetic shell evidence, without recording control values, exceptions or credentials and without changing successful receipt format. No production UI change, no modified packaging/workflow gate, no new dependency.
+
+UI-00/UI-01 diagnostic coverage: existing v1.1 resource palette retained, earlier approved native layout and traceability (Hadramout/NajimCard shell) unchanged. No new upstream copying or structural change. Actual WPF screenshot and real router/printer qualification NOT RUN. New head CI and raw package SHA-256 evidence pending. Do not merge until exact-head Core/Release, all four independently verified artifacts and checksum manifest pass.

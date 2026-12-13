@@ -1,0 +1,69 @@
+<UserControl x:Class="Hadramout.Desktop.Views.ReportsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ FlowDirection="RightToLeft">
+ <StackPanel Margin="12">
+  <DockPanel Margin="0,0,0,10">
+   <Border DockPanel.Dock="Left" Style="{DynamicResource StatusPillInfoStyle}">
+    <TextBlock Text="UI-13 • تقارير فنية ومالية • CSV آمن" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentInfoBrush}"/>
+   </Border>
+   <StackPanel>
+    <TextBlock Text="التقارير" Style="{DynamicResource PageTitleStyle}"/>
+    <TextBlock Text="تقارير المخزون المحلي المؤكد والمبيعات والموزعين وسجل تدقيق الطباعة مع حماية CSV ضد حقن الصيغ." Style="{DynamicResource PageSubtitleStyle}" Margin="0,2,0,0"/>
+   </StackPanel>
+  </DockPanel>
+
+  <UniformGrid Columns="4" Margin="-4,0,-4,8">
+   <Border Style="{DynamicResource KpiCardPrimaryStyle}">
+    <StackPanel>
+     <TextBlock Text="المواقع / الراوترات" Style="{DynamicResource MetricLabelStyle}"/>
+     <TextBlock Text="{Binding TechnicalReport.RouterCount, FallbackValue=—}" Style="{DynamicResource MetricValueStyle}"/>
+     <TextBlock Text="مسجلة محلياً" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{DynamicResource KpiCardSuccessStyle}">
+    <StackPanel>
+     <TextBlock Text="الكروت المؤكدة" Style="{DynamicResource MetricLabelStyle}"/>
+     <TextBlock Text="{Binding TechnicalReport.ConfirmedVoucherCount, FallbackValue=—}" Style="{DynamicResource MetricValueStyle}"/>
+     <TextBlock Text="بإثبات من الراوتر" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{DynamicResource KpiCardWarningStyle}">
+    <StackPanel>
+     <TextBlock Text="الكروت المحجوزة" Style="{DynamicResource MetricLabelStyle}"/>
+     <TextBlock Text="{Binding TechnicalReport.ReservedVoucherCount, FallbackValue=—}" Style="{DynamicResource MetricValueStyle}"/>
+     <TextBlock Text="إجمالي الحجوزات" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{DynamicResource KpiCardDangerStyle}">
+    <StackPanel>
+     <TextBlock Text="أجزاء تحتاج مصالحة" Style="{DynamicResource MetricLabelStyle}"/>
+     <TextBlock Text="{Binding TechnicalReport.ChunksRequiringReconciliation, FallbackValue=—}" Style="{DynamicResource MetricValueStyle}"/>
+     <TextBlock Text="Dispatched / Uncertain" FontSize="11" Foreground="{DynamicResource MutedInkBrush}"/>
+    </StackPanel>
+   </Border>
+  </UniformGrid>
+
+  <Border Style="{DynamicResource SectionCardStyle}">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,8">
+     <Button DockPanel.Dock="Left" Content="تحديث التقرير الفني" Command="{Binding LoadTechnicalReportCommand}" Style="{DynamicResource PrimaryActionButtonStyle}" Margin="0"/>
+     <TextBlock Text="كشف حساب الموزعين" Style="{DynamicResource SectionHeadingStyle}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DataGrid ItemsSource="{Binding DistributorStatements}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" MaxHeight="200" MinHeight="96">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="الموزع" Binding="{Binding DistributorName}" Width="2*"/>
+      <DataGridTextColumn Header="العمولة %" Binding="{Binding CommissionPercent, StringFormat=N2}" Width="*"/>
+      <DataGridTextColumn Header="المبيعات" Binding="{Binding TotalAllocatedSales, StringFormat=N2}" Width="*"/>
+      <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaymentsReceived, StringFormat=N2}" Width="*"/>
+      <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingDebt, StringFormat=N2}" Width="*"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </StackPanel>
+  </Border>
+
+  <Border Style="{DynamicResource ContextBarStyle}">
+   <TextBlock Text="{Binding StatusMessage, FallbackValue='جاهز.'}" Style="{DynamicResource PageSubtitleStyle}"/>
+  </Border>
+ </StackPanel>
+</UserControl>
