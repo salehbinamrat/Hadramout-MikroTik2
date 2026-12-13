@@ -1,14 +1,21 @@
-# Hadramout-MikroTik2 — حضرموت مايكروتيك
+# Hadramout MikroTik | حضرموت مايكروتيك
 
-**B01 bootstrap only — not an application build or an approved release.**
+Independent MikroTik network management, voucher generation, printing and billing project.
 
-This initial commit establishes the base branch for importing the complete source snapshot through a pull request. No application source has been imported yet.
+Status: development and isolated-lab connection qualification (P15). Automated Windows checks are not production readiness or physical RouterOS compatibility acceptance.
 
-- Approved development checklist: [Issue #1](https://github.com/salehbinamrat/Hadramout-MikroTik2/issues/1).
-- Source: `Hadramout-MikroTik2-Preimport-2026-12-13.zip`.
-- Archive SHA-256: `b1339c01f0489f9ae947c1e1cf68a02bd8d9b73c82cb890dc6fe88fc55127c96`.
-- Import branch: `b01/source-import`.
-- Merge gate: exact-head Windows Core and Windows Release; tests before x86/x64 Portable and Installer; four independently verified packages and SHA256SUMS. No merge on failure or missing evidence.
-- The original repository is not modified. No production router tests authorized.
+All subsequent changes must use pull requests and pass Windows Core and Windows Release before merging to main. Never commit credentials, router addresses or customer data.
 
-Application source, project documentation and workflows must replace this bootstrap README in the import PR. B01 remains open until the source is imported and all checks pass.
+## Windows downloads / تنزيل نسخ Windows
+
+From a successful Windows Release run, download the needed file individually under **Artifacts**. New runs after the separate-upload change use the original file directly (no additional ZIP wrapper):
+
+| File | Use |
+|---|---|
+| `HadramoutMikroTik-x86-Portable.zip` | 32-bit Portable — extract the ZIP and run the application; no installer |
+| `HadramoutMikroTik-x86-Setup.exe` | 32-bit Installer — run the EXE |
+| `HadramoutMikroTik-x64-Portable.zip` | 64-bit Portable — extract the ZIP and run the application; no installer |
+| `HadramoutMikroTik-x64-Setup.exe` | 64-bit Installer — run the EXE |
+| `SHA256SUMS.txt` | Verify the four package SHA-256 hashes. |
+
+Only use packages from a successful run on the intended commit; older runs may have one combined artifact. Test/smoke evidence artifacts are not program downloads. Actual isolated LAN/VPN qualification remains required: [P15 field checklist](docs/testing/P15-CONNECTION-FIELD-QUALIFICATION.md).
