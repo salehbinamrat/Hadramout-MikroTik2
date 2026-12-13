@@ -34,12 +34,19 @@ public sealed class CommercialAccountingStoreTests
                 CommercialAccountingStore.RecordSale(connection, clerk.Id, confirmedV1, (PaymentMethod)99, new MoneyAmount(500m, "YER")));
 
             // 1. Nonexistent voucher cannot be sold
-            Assert.Throws<InvalidOperationException>(() =>
+            var missingVoucher = Assert.Throws<InvalidOperationException>(() =>
                 CommercialAccountingStore.RecordSale(connection, clerk.Id, Guid.NewGuid(), PaymentMethod.Cash, new MoneyAmount(500m, "YER")));
+            Assert.Contains("Voucher does not exist", missingVoucher.Message, StringComparison.Ordinal);
 
             // 2. Unconfirmed voucher reservation cannot be sold
-            Assert.Throws<InvalidOperationException>(() =>
+            var unconfirmedVoucher = Assert.Throws<InvalidOperationException>(() =>
                 CommercialAccountingStore.RecordSale(connection, clerk.Id, unconfirmedV3, PaymentMethod.Cash, new MoneyAmount(500m, "YER")));
+            Assert.Contains("Voucher is not confirmed", unconfirmedVoucher.Message, StringComparison.Ordinal);
+            using (var rejectedSales = connection.CreateCommand())
+            {
+                rejectedSales.CommandText = "SELECT (SELECT count(*) FROM voucher_sales) + (SELECT count(*) FROM accounting_ledger);";
+                Assert.Equal(0L, (long)rejectedSales.ExecuteScalar()!);
+            }
 
             // 3. Unauthorized operator (ReadOnly) is rejected inside the service layer
             Assert.Throws<UnauthorizedAccessException>(() =>

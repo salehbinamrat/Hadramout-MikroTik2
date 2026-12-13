@@ -630,7 +630,6 @@ public static class CommercialAccountingStore
             existsCmd.Transaction = tx;
             existsCmd.CommandText = "SELECT count(*) FROM voucher_reservations WHERE Id = $vid;";
             existsCmd.Parameters.AddWithValue("$vid", voucherId);
-            existsCmd.Parameters.AddWithValue("$vid", voucherId);
             if ((long)existsCmd.ExecuteScalar()! != 1)
             {
                 throw new InvalidOperationException("Voucher does not exist in local reservations.");

@@ -44,7 +44,10 @@ public sealed partial class DatabaseDurabilityTests
             DatabaseBackup.ValidateConnection(c, fullIntegrityCheck: true, allowLegacyVersion: true);
         }
         using (var upgraded = DatabaseStore.OpenExisting(file.Path))
-            Assert.Equal(42L, Scalar(upgraded, "PRAGMA user_version;"));
+        {
+            Assert.Equal((long)DatabaseStore.CurrentSchemaVersion, Scalar(upgraded, "PRAGMA user_version;"));
+            DatabaseBackup.ValidateConnection(upgraded, fullIntegrityCheck: true);
+        }
         var row = Assert.IsType<PppoeCreateEvidence>(store.ReadEvidence(claim.Intent.OperationId));
         Assert.Equal(receipt, row.Acknowledgement);
         Assert.Null(row.Observation);
